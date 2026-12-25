@@ -9,7 +9,7 @@
     <application
         android:name=".App"
         android:allowBackup="false"
-        android:label="Sintonía"
+        android:label="Sintony"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 

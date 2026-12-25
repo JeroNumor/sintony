@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -56,7 +56,7 @@ class PlaybackService : Service() {
         val playback = playback
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_playback)
-            .setContentTitle(playback.title ?: "Sintonía")
+            .setContentTitle(playback.title ?: "Sintony")
             .setContentText(playback.artist)
             .setLargeIcon(playback.cover)
             .setContentIntent(Playback.openApp(this))
@@ -101,8 +101,8 @@ class PlaybackService : Service() {
     private companion object {
         const val CHANNEL = "playback"
         const val NOTIFICATION_ID = 1
-        const val ACTION_TOGGLE = "app.sintonia.TOGGLE"
-        const val ACTION_NEXT = "app.sintonia.NEXT"
-        const val ACTION_PREVIOUS = "app.sintonia.PREVIOUS"
+        const val ACTION_TOGGLE = "app.sintony.TOGGLE"
+        const val ACTION_NEXT = "app.sintony.NEXT"
+        const val ACTION_PREVIOUS = "app.sintony.PREVIOUS"
     }
 }

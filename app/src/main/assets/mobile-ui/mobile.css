@@ -1,5 +1,5 @@
-/* Todo depende de html.sintonia: sin esa clase se ve la web original. */
-html.sintonia {
+/* Todo depende de html.sintony: sin esa clase se ve la web original. */
+html.sintony {
   --sin-bar: 60px;
   --sin-ink: #14171f;
   --sin-line: #2b303d;
@@ -7,25 +7,25 @@ html.sintonia {
   --sin-accent: #ffb454;
 }
 
-#sintonia-bar {
+#sintony-bar {
   display: none;
 }
 
-html.sintonia body,
-html.sintonia [data-testid="now-playing-bar"] {
+html.sintony body,
+html.sintony [data-testid="now-playing-bar"] {
   min-width: 0 !important;
 }
 
 /* La página no debe desbordar la pantalla: si lo hace, el motor la aleja y la recorta. */
-html.sintonia,
-html.sintonia body {
+html.sintony,
+html.sintony body {
   height: 100% !important;
   overflow: hidden !important;
   width: 100% !important;
 }
 
 /* Una sola columna: el contenido ocupa todo el ancho. */
-html.sintonia [data-testid="root"] > div {
+html.sintony [data-testid="root"] > div {
   box-sizing: border-box !important;
   gap: 0 !important;
   grid-template-columns: 0 minmax(0, 1fr) 0 !important;
@@ -33,32 +33,32 @@ html.sintonia [data-testid="root"] > div {
   padding: 0 0 var(--sin-bar) !important;
 }
 
-html.sintonia [data-testid="LayoutResizer__resize-bar"],
-html.sintonia #main-view + div:not(:has(#floating-ui-popover-layer)) {
+html.sintony [data-testid="LayoutResizer__resize-bar"],
+html.sintony #main-view + div:not(:has(#floating-ui-popover-layer)) {
   display: none !important;
 }
 
 /* Barra superior: solo búsqueda y cuenta. */
-html.sintonia #global-nav-bar {
+html.sintony #global-nav-bar {
   box-sizing: border-box !important;
   height: 72px !important;
   padding: 12px 12px 8px !important;
 }
 
-html.sintonia #global-nav-bar > div:not(:has([data-testid="search-input"], button)),
-html.sintonia #global-nav-bar [data-testid="home-button"],
-html.sintonia #global-nav-bar [data-testid="friend-activity-button"],
-html.sintonia #global-nav-bar div:has(> div > [data-testid="whats-new-feed-button"]) > a {
+html.sintony #global-nav-bar > div:not(:has([data-testid="search-input"], button)),
+html.sintony #global-nav-bar [data-testid="home-button"],
+html.sintony #global-nav-bar [data-testid="friend-activity-button"],
+html.sintony #global-nav-bar div:has(> div > [data-testid="whats-new-feed-button"]) > a {
   display: none !important;
 }
 
-html.sintonia #global-nav-bar > div:has([data-testid="search-input"]) {
+html.sintony #global-nav-bar > div:has([data-testid="search-input"]) {
   flex: 1 1 auto !important;
   min-width: 0 !important;
 }
 
-html.sintonia #global-nav-bar div:has(> form[role="search"]),
-html.sintonia #global-nav-bar form[role="search"] {
+html.sintony #global-nav-bar div:has(> form[role="search"]),
+html.sintony #global-nav-bar form[role="search"] {
   flex: 1 1 auto !important;
   max-width: none !important;
   min-width: 0 !important;
@@ -66,7 +66,7 @@ html.sintonia #global-nav-bar form[role="search"] {
 }
 
 /* Biblioteca a pantalla completa. Siempre conserva su tamaño para que la lista cargue. */
-html.sintonia #Desktop_LeftSidebar_Id {
+html.sintony #Desktop_LeftSidebar_Id {
   background: var(--sin-ink) !important;
   box-sizing: border-box !important;
   inset: 0 0 var(--sin-bar) 0 !important;
@@ -78,52 +78,52 @@ html.sintonia #Desktop_LeftSidebar_Id {
   z-index: 20 !important;
 }
 
-html.sintonia.sintonia-library #Desktop_LeftSidebar_Id {
+html.sintony.sintony-library #Desktop_LeftSidebar_Id {
   pointer-events: auto !important;
   visibility: visible !important;
 }
 
-html.sintonia #Desktop_LeftSidebar_Id > nav {
+html.sintony #Desktop_LeftSidebar_Id > nav {
   min-width: 0 !important;
   padding-top: 8px !important;
   width: 100% !important;
 }
 
 /* Reproductor en dos filas: canción arriba y controles debajo. */
-html.sintonia div:has(> [data-testid="now-playing-bar"]) {
+html.sintony div:has(> [data-testid="now-playing-bar"]) {
   background: var(--sin-ink) !important;
 }
 
-html.sintonia [data-testid="now-playing-bar"] {
+html.sintony [data-testid="now-playing-bar"] {
   background: var(--sin-ink) !important;
   border-top: 1px solid var(--sin-line) !important;
   height: auto !important;
   padding: 8px 12px !important;
 }
 
-html.sintonia [data-testid="now-playing-bar"] > div {
+html.sintony [data-testid="now-playing-bar"] > div {
   flex-wrap: wrap !important;
   height: auto !important;
   row-gap: 4px !important;
   width: 100% !important;
 }
 
-html.sintonia [data-testid="now-playing-bar"] > div > div {
+html.sintony [data-testid="now-playing-bar"] > div > div {
   flex: 1 1 100% !important;
   max-width: none !important;
   min-width: 0 !important;
   width: 100% !important;
 }
 
-html.sintonia [data-testid="now-playing-bar"] > div > div:has([data-testid="volume-bar"]) {
+html.sintony [data-testid="now-playing-bar"] > div > div:has([data-testid="volume-bar"]) {
   display: none !important;
 }
 
-html.sintonia [data-testid="player-controls"] {
+html.sintony [data-testid="player-controls"] {
   width: 100% !important;
 }
 
-html.sintonia [data-testid="general-controls"] {
+html.sintony [data-testid="general-controls"] {
   align-items: center !important;
   display: grid !important;
   gap: 0 !important;
@@ -134,11 +134,11 @@ html.sintonia [data-testid="general-controls"] {
 }
 
 /* La web agrupa los botones por lados; sin los grupos, los cinco quedan equidistantes. */
-html.sintonia [data-testid="general-controls"] > div {
+html.sintony [data-testid="general-controls"] > div {
   display: contents !important;
 }
 
-html.sintonia [data-testid="general-controls"] button {
+html.sintony [data-testid="general-controls"] button {
   align-items: center !important;
   display: flex !important;
   justify-content: center !important;
@@ -149,7 +149,7 @@ html.sintonia [data-testid="general-controls"] button {
 }
 
 /* Barra propia. */
-html.sintonia #sintonia-bar {
+html.sintony #sintony-bar {
   background: var(--sin-ink);
   border-top: 1px solid var(--sin-line);
   bottom: 0;
@@ -161,7 +161,7 @@ html.sintonia #sintonia-bar {
   z-index: 30;
 }
 
-#sintonia-bar button {
+#sintony-bar button {
   align-items: center;
   background: none;
   border: 0;
@@ -176,7 +176,7 @@ html.sintonia #sintonia-bar {
   position: relative;
 }
 
-#sintonia-bar svg {
+#sintony-bar svg {
   fill: none;
   height: 24px;
   stroke: currentColor;
@@ -186,12 +186,12 @@ html.sintonia #sintonia-bar {
   width: 24px;
 }
 
-#sintonia-bar button[aria-current] {
+#sintony-bar button[aria-current] {
   color: var(--sin-accent);
 }
 
 /* Aguja de dial sobre la pestaña activa: el mismo motivo que el icono de la app. */
-#sintonia-bar button[aria-current]::before {
+#sintony-bar button[aria-current]::before {
   background: var(--sin-accent);
   border-radius: 0 0 2px 2px;
   content: "";
@@ -201,7 +201,7 @@ html.sintonia #sintonia-bar {
   width: 2px;
 }
 
-#sintonia-bar button:focus-visible {
+#sintony-bar button:focus-visible {
   outline: 2px solid var(--sin-accent);
   outline-offset: -4px;
 }

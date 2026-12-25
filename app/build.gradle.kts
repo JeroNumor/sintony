@@ -13,14 +13,14 @@ plugins {
 val geckoViewVersion = "162.0.20261218144139"
 
 android {
-    namespace = "app.sintonia"
+    namespace = "app.sintony"
     // GeckoView 162 exige compilar contra la API 37.2.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "app.sintonia"
+        applicationId = "app.sintony"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

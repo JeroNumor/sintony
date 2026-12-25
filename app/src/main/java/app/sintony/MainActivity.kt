@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.content.Intent
 import android.content.pm.ShortcutInfo

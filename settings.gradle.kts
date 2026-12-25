@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "sintonia"
+rootProject.name = "sintony"
 include(":app")

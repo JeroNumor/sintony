@@ -4,7 +4,7 @@
   const page = document.documentElement;
   const find = (selector, from = document) => from.querySelector(selector);
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  const port = browser.runtime.connectNative("sintonia");
+  const port = browser.runtime.connectNative("sintony");
   const log = (text) => port.postMessage({ type: "log", text });
 
   let bar = null;
@@ -25,8 +25,8 @@
 
   function buildBar() {
     const nav = document.createElement("nav");
-    nav.id = "sintonia-bar";
-    nav.setAttribute("aria-label", "Sintonía");
+    nav.id = "sintony-bar";
+    nav.setAttribute("aria-label", "Sintony");
     for (const tab of TABS) {
       const button = document.createElement("button");
       button.type = "button";
@@ -53,7 +53,7 @@
       return;
     }
     if (tab === "library") {
-      setLibrary(!page.classList.contains("sintonia-library"));
+      setLibrary(!page.classList.contains("sintony-library"));
       return;
     }
     libraryOrigin = null;
@@ -67,7 +67,7 @@
   }
 
   function setLibrary(visible) {
-    page.classList.toggle("sintonia-library", visible);
+    page.classList.toggle("sintony-library", visible);
     if (visible) expandLibrary();
     sync();
   }
@@ -136,7 +136,7 @@
 
   /** La primera vez elige la vista de cuadrícula; después se respeta lo que elija el usuario. */
   async function preferGrid() {
-    if (localStorage.getItem("sintonia-grid")) return;
+    if (localStorage.getItem("sintony-grid")) return;
     const selector = find(SELECTORS.libraryView);
     if (!selector) return;
     selector.click();
@@ -147,7 +147,7 @@
     if (!views) return;
     const grid = views[views.length - 1];
     if (grid.getAttribute("aria-checked") !== "true") grid.click();
-    localStorage.setItem("sintonia-grid", "1");
+    localStorage.setItem("sintony-grid", "1");
     await wait(300);
     if (find(SELECTORS.libraryViewOptions)) selector.click();
   }
@@ -164,7 +164,7 @@
   }
 
   function currentTab() {
-    if (page.classList.contains("sintonia-library")) return "library";
+    if (page.classList.contains("sintony-library")) return "library";
     // El idioma puede ir delante de la ruta, como en /intl-es/.
     const path = location.pathname.replace(/^\/intl-[a-z-]+/i, "").replace(/\/$/, "");
     if (path === "") return "home";
@@ -173,8 +173,8 @@
 
   function sync() {
     const adapted = complete();
-    page.classList.toggle("sintonia", adapted);
-    if (!adapted) page.classList.remove("sintonia-library");
+    page.classList.toggle("sintony", adapted);
+    if (!adapted) page.classList.remove("sintony-library");
     const tab = currentTab();
     for (const button of bar.children) {
       if (button.dataset.tab === tab) button.setAttribute("aria-current", "page");
@@ -184,7 +184,7 @@
     const repeat = find(SELECTORS.repeat);
     const state = {
       type: "state",
-      library: page.classList.contains("sintonia-library"),
+      library: page.classList.contains("sintony-library"),
       shuffle: shuffle && !shuffle.disabled ? highlighted(shuffle) : null,
       repeat: repeat && !repeat.disabled ? repeatMode(repeat) : null,
     };

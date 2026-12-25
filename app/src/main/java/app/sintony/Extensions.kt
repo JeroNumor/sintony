@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.content.Context
 import android.util.Log
@@ -175,7 +175,7 @@ class Extensions(context: Context, private val runtime: GeckoRuntime) {
     }
 
     private companion object {
-        const val TAG = "Sintonia"
+        const val TAG = "Sintony"
         const val BLOCKER_ID = "uBlock0@raymondhill.net"
         const val BLOCKER_URL =
             "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"

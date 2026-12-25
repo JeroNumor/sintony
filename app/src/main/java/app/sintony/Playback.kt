@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -34,7 +34,7 @@ class Playback(
     private val main = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
     private val wakeLock = context.getSystemService(PowerManager::class.java)
-        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sintonia:playback")
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sintony:playback")
         .apply { setReferenceCounted(false) }
 
     private var web: MediaSession? = null
@@ -61,7 +61,7 @@ class Playback(
     /** Lo asigna el servicio mientras está vivo para refrescar su notificación. */
     var service: PlaybackService? = null
 
-    private val controls = SystemMediaSession(context, "Sintonia").apply {
+    private val controls = SystemMediaSession(context, "Sintony").apply {
         setCallback(object : SystemMediaSession.Callback() {
             override fun onPlay() = play()
             override fun onPause() = pause()
@@ -335,7 +335,7 @@ class Playback(
     private fun has(feature: Long) = features and feature != 0L
 
     companion object {
-        private const val TAG = "Sintonia"
+        private const val TAG = "Sintony"
         private const val ARTWORK_SIZE = 512
         private const val SHUTDOWN_DELAY_MS = 30_000L
 

@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 /**
  * Calcula la posición actual de la pista entre los avisos de la web, que solo llegan de vez

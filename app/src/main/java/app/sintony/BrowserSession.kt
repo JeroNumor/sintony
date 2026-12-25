@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -129,7 +129,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     }
 
     private companion object {
-        const val TAG = "Sintonia"
+        const val TAG = "Sintony"
 
         val PLAYBACK_PERMISSIONS = setOf(
             GeckoSession.PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS,

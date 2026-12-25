@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import java.net.URI
 

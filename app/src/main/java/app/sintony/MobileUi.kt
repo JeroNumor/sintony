@@ -1,4 +1,4 @@
-package app.sintonia
+package app.sintony
 
 import android.util.Log
 import org.json.JSONObject
@@ -90,9 +90,9 @@ class MobileUi(
         const val SHUFFLE = "shuffle"
         const val REPEAT = "repeat"
 
-        private const val TAG = "Sintonia"
-        private const val APP = "sintonia"
-        private const val ID = "mobile-ui@sintonia.app"
+        private const val TAG = "Sintony"
+        private const val APP = "sintony"
+        private const val ID = "mobile-ui@sintony.app"
         private const val LOCATION = "resource://android/assets/mobile-ui/"
     }
 }
