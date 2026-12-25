@@ -11,6 +11,7 @@ const SELECTORS = {
     "[data-testid=now-playing-bar]",
     "[data-testid=home-button]",
   ],
+  login: "#global-nav-bar [data-testid=login-button]",
   library: "#Desktop_LeftSidebar_Id",
   libraryToggle: "#Desktop_LeftSidebar_Id header button",
   libraryContent: "[role=grid] [role=row], [role=list] [role=listitem]",

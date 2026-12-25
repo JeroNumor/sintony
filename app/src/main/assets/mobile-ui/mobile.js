@@ -74,12 +74,13 @@
 
   /**
    * La web recuerda si la biblioteca estaba plegada. Hay que esperar a que cargue antes de
-   * decidir: su botón alterna, y pulsarlo a destiempo la plegaría.
+   * decidir: su botón alterna, y pulsarlo a destiempo la plegaría. Sin sesión no hay nada que
+   * desplegar, y el primer botón de la cabecera es «Crear».
    */
   async function expandLibrary() {
     const library = find(SELECTORS.library);
     const loaded = await until(() => find(SELECTORS.libraryContent, library), 15000);
-    if (!loaded || find(SELECTORS.libraryExpanded, library)) return;
+    if (!loaded || find(SELECTORS.login) || find(SELECTORS.libraryExpanded, library)) return;
     find(SELECTORS.libraryToggle)?.click();
     await until(() => find(SELECTORS.libraryExpanded, library), 2000);
   }

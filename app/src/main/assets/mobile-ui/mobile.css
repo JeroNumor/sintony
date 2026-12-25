@@ -65,6 +65,17 @@ html.sintony #global-nav-bar form[role="search"] {
   width: 100% !important;
 }
 
+/* Sin sesión: solo cabe el botón de entrar; el registro ya se ofrece en la barra inferior. */
+html.sintony #global-nav-bar a[href$="/download"],
+html.sintony #global-nav-bar [data-testid="signup-button"] {
+  display: none !important;
+}
+
+html.sintony #global-nav-bar [data-testid="login-button"] {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
 /* Biblioteca a pantalla completa. Siempre conserva su tamaño para que la lista cargue. */
 html.sintony #Desktop_LeftSidebar_Id {
   background: var(--sin-ink) !important;
