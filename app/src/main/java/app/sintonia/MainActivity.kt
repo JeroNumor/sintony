@@ -1,0 +1,91 @@
+package app.sintonia
+
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.os.Bundle
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.mozilla.geckoview.GeckoView
+
+class MainActivity : ComponentActivity() {
+    private lateinit var geckoView: GeckoView
+
+    private val browser get() = (application as App).browser
+    private val extensions get() = (application as App).extensions
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        geckoView = GeckoView(this)
+        val container = FrameLayout(this).apply { addView(geckoView) }
+        setContentView(container)
+        container.keepClearOfSystemBars()
+        geckoView.setSession(browser.session)
+
+        val goBack = object : OnBackPressedCallback(browser.canGoBack) {
+            override fun handleOnBackPressed() = browser.session.goBack()
+        }
+        onBackPressedDispatcher.addCallback(this, goBack)
+        browser.onCanGoBackChanged = { goBack.isEnabled = it }
+
+        publishSettingsShortcut()
+        if (!extensions.welcomeSeen) offerBlocker()
+    }
+
+    private fun offerBlocker() {
+        BlockerPrompt.show(this, extensions) { installed ->
+            if (!installed) {
+                Toast.makeText(this, BlockerPrompt.FAILED, Toast.LENGTH_LONG).show()
+            } else if (!browser.playback.isPlaying) {
+                // Sesión nueva para que el bloqueador actúe desde el principio.
+                browser.restart()
+            }
+        }
+    }
+
+    /** Acceso a Ajustes manteniendo pulsado el icono, hasta que haya barra propia. */
+    private fun publishSettingsShortcut() {
+        val open = Intent(this, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW)
+        val shortcut = ShortcutInfo.Builder(this, "settings")
+            .setShortLabel("Ajustes")
+            .setIcon(Icon.createWithResource(this, android.R.drawable.ic_menu_preferences))
+            .setIntents(arrayOf(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN), open))
+            .build()
+        getSystemService(ShortcutManager::class.java).dynamicShortcuts = listOf(shortcut)
+    }
+
+    override fun onDestroy() {
+        browser.onCanGoBackChanged = null
+        // Suelta la vista sin cerrar la sesión.
+        geckoView.releaseSession()
+        super.onDestroy()
+    }
+}
+
+/**
+ * Aparta el contenido de las barras del sistema, con [extra] píxeles más por cada lado.
+ * Debe aplicarse a un contenedor, nunca a GeckoView: allí movería la imagen, pero no las
+ * coordenadas táctiles, y las pulsaciones caerían desplazadas.
+ */
+internal fun View.keepClearOfSystemBars(extra: Int = 0) {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout() or
+                WindowInsetsCompat.Type.ime(),
+        )
+        view.setPadding(
+            bars.left + extra,
+            bars.top + extra,
+            bars.right + extra,
+            bars.bottom + extra,
+        )
+        WindowInsetsCompat.CONSUMED
+    }
+}
