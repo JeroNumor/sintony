@@ -23,4 +23,3 @@
 
 - [ ] **Arranque lento.** Medir primero cuánto corresponde al motor y cuánto a la web, y
   comparar con una compilación de publicación (ahora se usa la de depuración).
-- [ ] Falta el icono de la app.

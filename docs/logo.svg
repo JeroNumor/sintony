@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sintony">
+  <circle cx="256" cy="256" r="240" fill="#FF8A1F"/>
+  <g fill="#14171F">
+    <rect x="105" y="234" width="26" height="44" rx="13"/>
+    <rect x="151" y="200" width="26" height="112" rx="13"/>
+    <rect x="197" y="158" width="26" height="196" rx="13"/>
+    <rect x="243" y="124" width="26" height="264" rx="13"/>
+    <rect x="289" y="180" width="26" height="152" rx="13"/>
+    <rect x="335" y="152" width="26" height="208" rx="13"/>
+    <rect x="381" y="220" width="26" height="72" rx="13"/>
+  </g>
+</svg>

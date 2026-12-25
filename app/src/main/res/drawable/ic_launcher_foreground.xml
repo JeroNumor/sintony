@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onda del logo (docs/logo.svg) en el lienzo de 108 de los iconos adaptables. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M33.3,52.65v2.7 M40.2,47.55v12.9 M47.1,41.25v25.5 M54,36.15v35.7 M60.9,44.55v18.9 M67.8,40.35v27.3 M74.7,50.55v6.9"
+        android:strokeWidth="3.9"
+        android:strokeColor="#FF14171F"
+        android:strokeLineCap="round" />
+</vector>

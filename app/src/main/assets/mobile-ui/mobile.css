@@ -4,7 +4,7 @@ html.sintony {
   --sin-ink: #14171f;
   --sin-line: #2b303d;
   --sin-text: #aeb4c2;
-  --sin-accent: #ffb454;
+  --sin-accent: #ff8a1f;
 }
 
 #sintony-bar {
@@ -190,7 +190,7 @@ html.sintony #sintony-bar {
   color: var(--sin-accent);
 }
 
-/* Aguja de dial sobre la pestaña activa: el mismo motivo que el icono de la app. */
+/* Marca de la pestaña activa: una barra como las del logo. */
 #sintony-bar button[aria-current]::before {
   background: var(--sin-accent);
   border-radius: 0 0 2px 2px;

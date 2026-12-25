@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="112">
+
 # Sintony
 
 [English](README.md)
