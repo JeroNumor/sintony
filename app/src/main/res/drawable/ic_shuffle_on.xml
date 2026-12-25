@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Igual que ic_shuffle, con un punto que indica que está activo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,5h3l9,10h4 M4,15h3l3,-3.3 M13,8.3L16,5h4 M18,3l2,2l-2,2 M18,13l2,2l-2,2"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10,21a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z" />
+</vector>

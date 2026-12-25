@@ -9,16 +9,17 @@
   `PlaybackClock`. Confirmado en el Pixel 8 Pro.
 - [x] **«Listas y opciones» no se abría y el panel chocaba con los bordes.** Confirmado.
 
+- [x] **Aleatorio y bucle en los controles del sistema.** Los comunica la extensión `mobile-ui`.
+  El aleatorio alterna solo entre normal y desactivado. Confirmado.
+- [x] **Adaptación móvil.** Barra propia, biblioteca en mosaico y reproductor en dos filas.
+  Confirmado en el Pixel 8 Pro.
+
 ## Por confirmar antes de publicar
 
 - [ ] **Sin música justo después de instalar uBlock Origin.** Ahora se abre una sesión nueva
   al terminar. Es una hipótesis: probar con una instalación limpia (borra el inicio de sesión).
 
 ## Por resolver
-
-- [ ] **Aleatorio y bucle en los controles del sistema.** La API multimedia de la web no los
-  ofrece. Añadirlos en la fase 4 como acciones propias que pulsen los botones de la página a
-  través de la extensión `mobile-ui`.
 
 - [ ] **Arranque lento.** Medir primero cuánto corresponde al motor y cuánto a la web, y
   comparar con una compilación de publicación (ahora se usa la de depuración).

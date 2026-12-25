@@ -28,11 +28,11 @@ class MainActivity : ComponentActivity() {
         container.keepClearOfSystemBars()
         geckoView.setSession(browser.session)
 
-        val goBack = object : OnBackPressedCallback(browser.canGoBack) {
-            override fun handleOnBackPressed() = browser.session.goBack()
+        val goBack = object : OnBackPressedCallback(browser.handlesBack) {
+            override fun handleOnBackPressed() = browser.goBack()
         }
         onBackPressedDispatcher.addCallback(this, goBack)
-        browser.onCanGoBackChanged = { goBack.isEnabled = it }
+        browser.onHandlesBackChanged = { goBack.isEnabled = it }
 
         publishSettingsShortcut()
         if (!extensions.welcomeSeen) offerBlocker()
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Acceso a Ajustes manteniendo pulsado el icono, hasta que haya barra propia. */
+    /** Acceso a Ajustes manteniendo pulsado el icono; funciona aunque falle la barra. */
     private fun publishSettingsShortcut() {
         val open = Intent(this, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW)
         val shortcut = ShortcutInfo.Builder(this, "settings")
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        browser.onCanGoBackChanged = null
+        browser.onHandlesBackChanged = null
         // Suelta la vista sin cerrar la sesión.
         geckoView.releaseSession()
         super.onDestroy()

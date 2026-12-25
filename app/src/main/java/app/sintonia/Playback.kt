@@ -11,6 +11,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.PlaybackState
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -24,8 +25,11 @@ import android.media.session.MediaSession as SystemMediaSession
  * Une el audio de la web con Android: controles del sistema, foco de audio, auriculares
  * y servicio en segundo plano. Todo se ejecuta en el hilo principal.
  */
-class Playback(private val context: Context, private val session: GeckoSession) :
-    MediaSession.Delegate {
+class Playback(
+    private val context: Context,
+    private val session: GeckoSession,
+    private val sendToPage: (String) -> Unit,
+) : MediaSession.Delegate {
 
     private val main = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -38,6 +42,8 @@ class Playback(private val context: Context, private val session: GeckoSession) 
     private var artwork: Bitmap? = null
     private val clock = PlaybackClock(SystemClock::elapsedRealtime)
     private var features = 0L
+    private var shuffle: Boolean? = null
+    private var repeat: MobileUi.Repeat? = null
     private var hasFocus = false
     private var resumeOnFocus = false
     private var listeningForNoise = false
@@ -62,6 +68,9 @@ class Playback(private val context: Context, private val session: GeckoSession) 
             override fun onStop() = pause()
             override fun onSkipToNext() = next()
             override fun onSkipToPrevious() = previous()
+            override fun onCustomAction(action: String, extras: Bundle?) {
+                if (action == MobileUi.SHUFFLE || action == MobileUi.REPEAT) sendToPage(action)
+            }
             override fun onSeekTo(pos: Long) {
                 web?.seekTo(pos / 1000.0, false)
                 clock.seekTo(pos)
@@ -102,6 +111,14 @@ class Playback(private val context: Context, private val session: GeckoSession) 
 
     fun previous() {
         web?.previousTrack()
+    }
+
+    /** La API multimedia de la web no incluye estos modos: los comunica la extensión. */
+    fun setModes(shuffle: Boolean?, repeat: MobileUi.Repeat?) {
+        if (shuffle == this.shuffle && repeat == this.repeat) return
+        this.shuffle = shuffle
+        this.repeat = repeat
+        if (web != null) publish()
     }
 
     /** Libera todo; se usa al terminar y si el motor se cierra inesperadamente. */
@@ -280,7 +297,23 @@ class Playback(private val context: Context, private val session: GeckoSession) 
         if (has(MediaSession.Feature.SEEK_TO)) actions = actions or PlaybackState.ACTION_SEEK_TO
 
         val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
-        return PlaybackState.Builder()
+        val builder = PlaybackState.Builder()
+        shuffle?.let { on ->
+            builder.addCustomAction(
+                MobileUi.SHUFFLE,
+                if (on) "Aleatorio activado" else "Aleatorio desactivado",
+                if (on) R.drawable.ic_shuffle_on else R.drawable.ic_shuffle,
+            )
+        }
+        repeat?.let { mode ->
+            val (label, icon) = when (mode) {
+                MobileUi.Repeat.OFF -> "Bucle desactivado" to R.drawable.ic_repeat
+                MobileUi.Repeat.ALL -> "Repetir todo" to R.drawable.ic_repeat_on
+                MobileUi.Repeat.ONE -> "Repetir canción" to R.drawable.ic_repeat_one
+            }
+            builder.addCustomAction(MobileUi.REPEAT, label, icon)
+        }
+        return builder
             .setActions(actions)
             .setState(
                 state,

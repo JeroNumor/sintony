@@ -14,27 +14,46 @@ import org.mozilla.geckoview.GeckoSessionSettings
 
 /** Única pestaña de la app, con la vista de escritorio del reproductor web. */
 class BrowserSession(private val context: Context, private val runtime: GeckoRuntime) {
-    var canGoBack = false
-        private set
+    private var webCanGoBack = false
 
-    var onCanGoBackChanged: ((Boolean) -> Unit)? = null
+    /** Indica si el botón Atrás tiene algo que hacer dentro de la app. */
+    val handlesBack get() = mobileUi.state.library || webCanGoBack
+
+    var onHandlesBackChanged: ((Boolean) -> Unit)? = null
 
     val session = GeckoSession(
         GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
-            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
+            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .suspendMediaWhenInactive(false)
             .build(),
     )
 
-    val playback = Playback(context, session)
+    private val mobileUi = MobileUi(runtime, session, ::onUiState) {
+        context.startActivity(
+            Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    val playback = Playback(context, session, mobileUi::send)
 
     init {
         session.mediaSessionDelegate = playback
         session.permissionDelegate = Permissions()
         session.navigationDelegate = Navigation()
         session.contentDelegate = Content()
-        openHome()
+        session.open(runtime)
+        // La página se carga después para que la adaptación actúe desde el principio.
+        mobileUi.install(onFinished = ::openHome)
+    }
+
+    fun goBack() {
+        if (mobileUi.state.library) mobileUi.send(MobileUi.CLOSE_LIBRARY) else session.goBack()
+    }
+
+    private fun onUiState(state: MobileUi.State) {
+        playback.setModes(state.shuffle, state.repeat)
+        onHandlesBackChanged?.invoke(handlesBack)
     }
 
     /** Empieza de cero sin perder el inicio de sesión, que guarda el motor. */
@@ -66,8 +85,8 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
 
     private inner class Navigation : GeckoSession.NavigationDelegate {
         override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
-            this@BrowserSession.canGoBack = canGoBack
-            onCanGoBackChanged?.invoke(canGoBack)
+            webCanGoBack = canGoBack
+            onHandlesBackChanged?.invoke(handlesBack)
         }
 
         override fun onLoadRequest(

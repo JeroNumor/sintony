@@ -1,0 +1,207 @@
+/* Todo depende de html.sintonia: sin esa clase se ve la web original. */
+html.sintonia {
+  --sin-bar: 60px;
+  --sin-ink: #14171f;
+  --sin-line: #2b303d;
+  --sin-text: #aeb4c2;
+  --sin-accent: #ffb454;
+}
+
+#sintonia-bar {
+  display: none;
+}
+
+html.sintonia body,
+html.sintonia [data-testid="now-playing-bar"] {
+  min-width: 0 !important;
+}
+
+/* La página no debe desbordar la pantalla: si lo hace, el motor la aleja y la recorta. */
+html.sintonia,
+html.sintonia body {
+  height: 100% !important;
+  overflow: hidden !important;
+  width: 100% !important;
+}
+
+/* Una sola columna: el contenido ocupa todo el ancho. */
+html.sintonia [data-testid="root"] > div {
+  box-sizing: border-box !important;
+  gap: 0 !important;
+  grid-template-columns: 0 minmax(0, 1fr) 0 !important;
+  grid-template-rows: 0 72px minmax(0, 1fr) auto !important;
+  padding: 0 0 var(--sin-bar) !important;
+}
+
+html.sintonia [data-testid="LayoutResizer__resize-bar"],
+html.sintonia #main-view + div:not(:has(#floating-ui-popover-layer)) {
+  display: none !important;
+}
+
+/* Barra superior: solo búsqueda y cuenta. */
+html.sintonia #global-nav-bar {
+  box-sizing: border-box !important;
+  height: 72px !important;
+  padding: 12px 12px 8px !important;
+}
+
+html.sintonia #global-nav-bar > div:not(:has([data-testid="search-input"], button)),
+html.sintonia #global-nav-bar [data-testid="home-button"],
+html.sintonia #global-nav-bar [data-testid="friend-activity-button"],
+html.sintonia #global-nav-bar div:has(> div > [data-testid="whats-new-feed-button"]) > a {
+  display: none !important;
+}
+
+html.sintonia #global-nav-bar > div:has([data-testid="search-input"]) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+html.sintonia #global-nav-bar div:has(> form[role="search"]),
+html.sintonia #global-nav-bar form[role="search"] {
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+/* Biblioteca a pantalla completa. Siempre conserva su tamaño para que la lista cargue. */
+html.sintonia #Desktop_LeftSidebar_Id {
+  background: var(--sin-ink) !important;
+  box-sizing: border-box !important;
+  inset: 0 0 var(--sin-bar) 0 !important;
+  max-width: none !important;
+  pointer-events: none !important;
+  position: fixed !important;
+  visibility: hidden !important;
+  width: 100% !important;
+  z-index: 20 !important;
+}
+
+html.sintonia.sintonia-library #Desktop_LeftSidebar_Id {
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+
+html.sintonia #Desktop_LeftSidebar_Id > nav {
+  min-width: 0 !important;
+  padding-top: 8px !important;
+  width: 100% !important;
+}
+
+/* Reproductor en dos filas: canción arriba y controles debajo. */
+html.sintonia div:has(> [data-testid="now-playing-bar"]) {
+  background: var(--sin-ink) !important;
+}
+
+html.sintonia [data-testid="now-playing-bar"] {
+  background: var(--sin-ink) !important;
+  border-top: 1px solid var(--sin-line) !important;
+  height: auto !important;
+  padding: 8px 12px !important;
+}
+
+html.sintonia [data-testid="now-playing-bar"] > div {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  row-gap: 4px !important;
+  width: 100% !important;
+}
+
+html.sintonia [data-testid="now-playing-bar"] > div > div {
+  flex: 1 1 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+html.sintonia [data-testid="now-playing-bar"] > div > div:has([data-testid="volume-bar"]) {
+  display: none !important;
+}
+
+html.sintonia [data-testid="player-controls"] {
+  width: 100% !important;
+}
+
+html.sintonia [data-testid="general-controls"] {
+  align-items: center !important;
+  display: grid !important;
+  gap: 0 !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  justify-items: center !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+/* La web agrupa los botones por lados; sin los grupos, los cinco quedan equidistantes. */
+html.sintonia [data-testid="general-controls"] > div {
+  display: contents !important;
+}
+
+html.sintonia [data-testid="general-controls"] button {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  min-height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+}
+
+/* Barra propia. */
+html.sintonia #sintonia-bar {
+  background: var(--sin-ink);
+  border-top: 1px solid var(--sin-line);
+  bottom: 0;
+  display: flex;
+  height: var(--sin-bar);
+  left: 0;
+  position: fixed;
+  right: 0;
+  z-index: 30;
+}
+
+#sintonia-bar button {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--sin-text);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font: 500 11px/1.2 system-ui, sans-serif;
+  gap: 4px;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+}
+
+#sintonia-bar svg {
+  fill: none;
+  height: 24px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 24px;
+}
+
+#sintonia-bar button[aria-current] {
+  color: var(--sin-accent);
+}
+
+/* Aguja de dial sobre la pestaña activa: el mismo motivo que el icono de la app. */
+#sintonia-bar button[aria-current]::before {
+  background: var(--sin-accent);
+  border-radius: 0 0 2px 2px;
+  content: "";
+  height: 5px;
+  position: absolute;
+  top: 0;
+  width: 2px;
+}
+
+#sintonia-bar button:focus-visible {
+  outline: 2px solid var(--sin-accent);
+  outline-offset: -4px;
+}

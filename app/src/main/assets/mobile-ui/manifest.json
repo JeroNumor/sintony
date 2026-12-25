@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Sintonía: adaptación móvil",
+  "description": "Hay que subir la versión con cada cambio: Gecko solo reinstala si es distinta.",
+  "version": "0.1.5",
+  "browser_specific_settings": { "gecko": { "id": "mobile-ui@sintonia.app" } },
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
+  "content_scripts": [
+    {
+      "matches": ["https://open.spotify.com/*"],
+      "css": ["mobile.css"],
+      "js": ["selectors.js", "mobile.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

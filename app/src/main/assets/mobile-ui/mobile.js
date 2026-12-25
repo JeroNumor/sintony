@@ -1,0 +1,261 @@
+"use strict";
+
+(() => {
+  const page = document.documentElement;
+  const find = (selector, from = document) => from.querySelector(selector);
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const port = browser.runtime.connectNative("sintonia");
+  const log = (text) => port.postMessage({ type: "log", text });
+
+  let bar = null;
+  let lastState = "";
+  let pending = 0;
+  let libraryOrigin = null;
+  let ownClick = false;
+
+  const complete = () => SELECTORS.required.every((selector) => find(selector));
+
+  // Iconos propios, dibujados con trazos sobre una cuadrícula de 24.
+  const TABS = [
+    { id: "home", label: "Inicio", path: "M4 11 12 4l8 7v9H4z M12 20v-6" },
+    { id: "search", label: "Buscar", path: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M15.5 15.5 20 20" },
+    { id: "library", label: "Biblioteca", path: "M4 6h16 M4 12h10 M4 18h7 M18 11v8" },
+    { id: "settings", label: "Ajustes", path: "M4 8h9 M17 8h3 M15 6v4 M4 16h3 M11 16h9 M9 14v4" },
+  ];
+
+  function buildBar() {
+    const nav = document.createElement("nav");
+    nav.id = "sintonia-bar";
+    nav.setAttribute("aria-label", "Sintonía");
+    for (const tab of TABS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.tab = tab.id;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", tab.path);
+      svg.append(path);
+      const label = document.createElement("span");
+      label.textContent = tab.label;
+      button.append(svg, label);
+      button.addEventListener("click", () => open(tab.id));
+      nav.append(button);
+    }
+    document.body.append(nav);
+    return nav;
+  }
+
+  function open(tab) {
+    if (tab === "settings") {
+      port.postMessage({ type: "settings" });
+      return;
+    }
+    if (tab === "library") {
+      setLibrary(!page.classList.contains("sintonia-library"));
+      return;
+    }
+    libraryOrigin = null;
+    setLibrary(false);
+    if (tab === "home") find(SELECTORS.home)?.click();
+    if (tab === "search") {
+      find(SELECTORS.browse)?.click();
+      find(SELECTORS.searchInput)?.focus();
+    }
+    scheduleSync();
+  }
+
+  function setLibrary(visible) {
+    page.classList.toggle("sintonia-library", visible);
+    if (visible) expandLibrary();
+    sync();
+  }
+
+  /**
+   * La web recuerda si la biblioteca estaba plegada. Hay que esperar a que cargue antes de
+   * decidir: su botón alterna, y pulsarlo a destiempo la plegaría.
+   */
+  async function expandLibrary() {
+    const library = find(SELECTORS.library);
+    const loaded = await until(() => find(SELECTORS.libraryContent, library), 15000);
+    if (!loaded || find(SELECTORS.libraryExpanded, library)) return;
+    find(SELECTORS.libraryToggle)?.click();
+    await until(() => find(SELECTORS.libraryExpanded, library), 2000);
+  }
+
+  async function until(check, limit) {
+    for (let waited = 0; waited < limit; waited += 100) {
+      const result = check();
+      if (result) return result;
+      await wait(100);
+    }
+    return null;
+  }
+
+  function shuffleButton() {
+    // No tiene identificador propio: es el que precede a «anterior».
+    const first = find(`${SELECTORS.controls} button`);
+    return first && !first.matches(SELECTORS.previous) ? first : null;
+  }
+
+  /**
+   * El botón de la web recorre tres estados: desactivado, aleatorio e inteligente. Aquí solo
+   * alterna entre los dos primeros.
+   */
+  async function toggleShuffle() {
+    const wasOn = highlighted(shuffleButton());
+    for (let i = 0; i < 2; i++) {
+      ownClick = true;
+      shuffleButton()?.click();
+      ownClick = false;
+      if (!wasOn) break;
+      if (await until(() => shuffleButton() && !highlighted(shuffleButton()), 800)) break;
+    }
+    scheduleSync();
+  }
+
+  /** Evita que al tocar el botón se abra el menú que la web muestra al pasar el ratón. */
+  function takeOverShuffle() {
+    const events = [
+      "pointerover", "pointerenter", "pointerdown", "pointerup",
+      "mouseover", "mouseenter", "mousemove", "mousedown", "mouseup", "click",
+    ];
+    for (const type of events) {
+      window.addEventListener(type, (event) => {
+        const button = shuffleButton();
+        if (ownClick || !button || !(event.target instanceof Node)) return;
+        if (!button.contains(event.target)) return;
+        event.stopImmediatePropagation();
+        if (type !== "click") return;
+        event.preventDefault();
+        toggleShuffle();
+      }, true);
+    }
+  }
+
+  /** La primera vez elige la vista de cuadrícula; después se respeta lo que elija el usuario. */
+  async function preferGrid() {
+    if (localStorage.getItem("sintonia-grid")) return;
+    const selector = find(SELECTORS.libraryView);
+    if (!selector) return;
+    selector.click();
+    const views = await until(() => {
+      const found = document.querySelectorAll(SELECTORS.libraryViewOptions);
+      return found.length ? found : null;
+    }, 2000);
+    if (!views) return;
+    const grid = views[views.length - 1];
+    if (grid.getAttribute("aria-checked") !== "true") grid.click();
+    localStorage.setItem("sintonia-grid", "1");
+    await wait(300);
+    if (find(SELECTORS.libraryViewOptions)) selector.click();
+  }
+
+  /** La web resalta con color los modos activos; los inactivos son grises. */
+  function highlighted(button) {
+    const channels = getComputedStyle(button).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    return Math.max(...channels) - Math.min(...channels) > 40;
+  }
+
+  function repeatMode(button) {
+    if (button.getAttribute("aria-checked") === "mixed") return "one";
+    return highlighted(button) ? "all" : "off";
+  }
+
+  function currentTab() {
+    if (page.classList.contains("sintonia-library")) return "library";
+    // El idioma puede ir delante de la ruta, como en /intl-es/.
+    const path = location.pathname.replace(/^\/intl-[a-z-]+/i, "").replace(/\/$/, "");
+    if (path === "") return "home";
+    return path.startsWith("/search") ? "search" : null;
+  }
+
+  function sync() {
+    const adapted = complete();
+    page.classList.toggle("sintonia", adapted);
+    if (!adapted) page.classList.remove("sintonia-library");
+    const tab = currentTab();
+    for (const button of bar.children) {
+      if (button.dataset.tab === tab) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    const shuffle = shuffleButton();
+    const repeat = find(SELECTORS.repeat);
+    const state = {
+      type: "state",
+      library: page.classList.contains("sintonia-library"),
+      shuffle: shuffle && !shuffle.disabled ? highlighted(shuffle) : null,
+      repeat: repeat && !repeat.disabled ? repeatMode(repeat) : null,
+    };
+    const text = JSON.stringify(state);
+    if (text !== lastState) port.postMessage(state);
+    lastState = text;
+  }
+
+  function scheduleSync() {
+    clearTimeout(pending);
+    pending = setTimeout(sync, 350);
+  }
+
+  port.onMessage.addListener(({ command }) => {
+    if (command === "closeLibrary") setLibrary(false);
+    if (command === "shuffle" && shuffleButton()) toggleShuffle();
+    if (command === "repeat") find(SELECTORS.repeat)?.click();
+    scheduleSync();
+  });
+
+  /** Sin límite de tiempo: con mala conexión o la pantalla apagada, la web tarda. */
+  function pageReady() {
+    return new Promise((done) => {
+      if (complete()) {
+        done();
+        return;
+      }
+      const observer = new MutationObserver(() => {
+        if (!complete()) return;
+        observer.disconnect();
+        done();
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+  }
+
+  async function start() {
+    const warning = setTimeout(() => {
+      const missing = SELECTORS.required.filter((selector) => !find(selector));
+      log(`en espera, falta ${missing.join(" ")}`);
+    }, 20000);
+    await pageReady();
+    clearTimeout(warning);
+    bar = buildBar();
+    sync();
+    await expandLibrary();
+    await preferGrid();
+
+    // Al elegir algo en la biblioteca, se cierra si la página ha cambiado.
+    find(SELECTORS.library).addEventListener("click", async () => {
+      const before = location.href;
+      await wait(400);
+      if (location.href === before) return;
+      libraryOrigin = before;
+      setLibrary(false);
+    });
+    takeOverShuffle();
+    document.addEventListener("click", scheduleSync, true);
+    window.addEventListener("popstate", () => {
+      // Al volver de una lista abierta desde la biblioteca, se regresa a ella.
+      if (libraryOrigin === location.href) setLibrary(true);
+      libraryOrigin = null;
+      scheduleSync();
+    });
+    new MutationObserver(scheduleSync).observe(find(SELECTORS.player), {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["aria-checked", "aria-label", "class", "disabled"],
+    });
+    log("aplicada");
+  }
+
+  start();
+})();
