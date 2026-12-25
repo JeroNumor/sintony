@@ -89,6 +89,12 @@ html.sintony #Desktop_LeftSidebar_Id {
   z-index: 20 !important;
 }
 
+/* Su barra de desplazamiento se declara visible por su cuenta: hay que ocultarla aparte. */
+html.sintony:not(.sintony-library) #Desktop_LeftSidebar_Id * {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
 html.sintony.sintony-library #Desktop_LeftSidebar_Id {
   pointer-events: auto !important;
   visibility: visible !important;
