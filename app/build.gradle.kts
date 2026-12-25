@@ -1,3 +1,5 @@
+import java.util.Properties
+
 buildscript {
     dependencies {
         // Sube el compilador que trae AGP: GeckoView 162 depende de kotlin-stdlib 2.4.21.
@@ -12,6 +14,13 @@ plugins {
 
 val geckoViewVersion = "162.0.20261218144139"
 
+// La clave de publicación vive fuera del repositorio. Sin ella, `assembleRelease` genera un APK
+// sin firmar. Otra ubicación: -Psintony.signing=/ruta/signing.properties
+val signingFile = providers.gradleProperty("sintony.signing")
+    .orElse(providers.systemProperty("user.home").map { "$it/.config/sintony/signing.properties" })
+val signing = providers.fileContents(layout.projectDirectory.file(signingFile)).asText.orNull
+    ?.let { text -> Properties().apply { load(text.reader()) } }
+
 android {
     namespace = "app.sintony"
     // GeckoView 162 exige compilar contra la API 37.2.
@@ -25,6 +34,21 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    if (signing != null) {
+        signingConfigs.create("release") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("storePassword")
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     compileOptions {
