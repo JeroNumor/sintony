@@ -90,6 +90,9 @@ class MobileUi(
         const val SHUFFLE = "shuffle"
         const val REPEAT = "repeat"
 
+        /** Pide a la página que vuelva a comunicar su estado. */
+        const val SYNC = "sync"
+
         private const val TAG = "Sintony"
         private const val APP = "sintony"
         private const val ID = "mobile-ui@sintony.app"

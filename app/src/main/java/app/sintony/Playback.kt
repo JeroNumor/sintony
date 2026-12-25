@@ -200,6 +200,7 @@ class Playback(
         this.session.setPriorityHint(GeckoSession.PRIORITY_HIGH)
         wakeLock.acquire(WAKE_LOCK_LIMIT_MS)
         listenForNoise(true)
+        sendToPage(MobileUi.SYNC)
         startService()
         publish()
     }

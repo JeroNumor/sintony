@@ -5,6 +5,8 @@
   const find = (selector, from = document) => from.querySelector(selector);
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const port = browser.runtime.connectNative("sintony");
+  // Lo que tarda la web en asentar un cambio de modo, con margen.
+  const SETTLE_MS = 1500;
   const log = (text) => port.postMessage({ type: "log", text });
 
   let bar = null;
@@ -12,6 +14,8 @@
   let pending = 0;
   let libraryOrigin = null;
   let ownClick = false;
+  let turningShuffleOff = false;
+  let watchedPlayer = null;
 
   const complete = () => SELECTORS.required.every((selector) => find(selector));
 
@@ -105,15 +109,40 @@
    * alterna entre los dos primeros.
    */
   async function toggleShuffle() {
-    const wasOn = highlighted(shuffleButton());
-    for (let i = 0; i < 2; i++) {
-      ownClick = true;
-      shuffleButton()?.click();
-      ownClick = false;
-      if (!wasOn) break;
-      if (await until(() => shuffleButton() && !highlighted(shuffleButton()), 800)) break;
+    if (turningShuffleOff) return;
+    if (!highlighted(shuffleButton())) {
+      pressShuffle();
+    } else {
+      turningShuffleOff = true;
+      try {
+        await turnShuffleOff();
+      } finally {
+        turningShuffleOff = false;
+      }
     }
     scheduleSync();
+  }
+
+  /**
+   * Para apagarlo hay que pasar por el modo inteligente. La web descarta la segunda pulsación
+   * si llega antes de que el servidor confirme la primera, así que se espera entre ambas y se
+   * comprueba que el resultado se mantiene.
+   */
+  async function turnShuffleOff() {
+    sync();
+    for (let presses = 0; presses < 4; presses++) {
+      const before = shuffleButton()?.ariaLabel;
+      pressShuffle();
+      await until(() => shuffleButton() && shuffleButton().ariaLabel !== before, 2000);
+      await wait(SETTLE_MS);
+      if (!shuffleButton() || !highlighted(shuffleButton())) return;
+    }
+  }
+
+  function pressShuffle() {
+    ownClick = true;
+    shuffleButton()?.click();
+    ownClick = false;
   }
 
   /** Evita que al tocar el botón se abra el menú que la web muestra al pasar el ratón. */
@@ -172,7 +201,21 @@
     return path.startsWith("/search") ? "search" : null;
   }
 
+  /** La web puede sustituir el reproductor entero, y entonces hay que vigilar el nuevo. */
+  function watchPlayer() {
+    const player = find(SELECTORS.player);
+    if (!player || player === watchedPlayer) return;
+    watchedPlayer = player;
+    playerObserver.disconnect();
+    playerObserver.observe(player, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["aria-checked", "aria-label", "class", "disabled"],
+    });
+  }
+
   function sync() {
+    watchPlayer();
     const adapted = complete();
     page.classList.toggle("sintony", adapted);
     if (!adapted) page.classList.remove("sintony-library");
@@ -186,7 +229,7 @@
     const state = {
       type: "state",
       library: page.classList.contains("sintony-library"),
-      shuffle: shuffle && !shuffle.disabled ? highlighted(shuffle) : null,
+      shuffle: shuffle && !shuffle.disabled ? !turningShuffleOff && highlighted(shuffle) : null,
       repeat: repeat && !repeat.disabled ? repeatMode(repeat) : null,
     };
     const text = JSON.stringify(state);
@@ -194,10 +237,16 @@
     lastState = text;
   }
 
+  /** Lee el estado dos veces: el color de los botones puede tardar más que el resto. */
   function scheduleSync() {
     clearTimeout(pending);
-    pending = setTimeout(sync, 350);
+    pending = setTimeout(() => {
+      sync();
+      pending = setTimeout(sync, SETTLE_MS);
+    }, 350);
   }
+
+  const playerObserver = new MutationObserver(scheduleSync);
 
   port.onMessage.addListener(({ command }) => {
     if (command === "closeLibrary") setLibrary(false);
@@ -231,8 +280,6 @@
     clearTimeout(warning);
     bar = buildBar();
     sync();
-    await expandLibrary();
-    await preferGrid();
 
     // Al elegir algo en la biblioteca, se cierra si la página ha cambiado.
     find(SELECTORS.library).addEventListener("click", async () => {
@@ -250,12 +297,11 @@
       libraryOrigin = null;
       scheduleSync();
     });
-    new MutationObserver(scheduleSync).observe(find(SELECTORS.player), {
-      subtree: true,
-      childList: true,
-      attributeFilter: ["aria-checked", "aria-label", "class", "disabled"],
-    });
     log("aplicada");
+
+    // Al final: puede tardar, y los controles ya deben responder mientras tanto.
+    await expandLibrary();
+    await preferGrid();
   }
 
   start();
