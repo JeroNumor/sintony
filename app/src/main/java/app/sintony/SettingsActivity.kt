@@ -94,7 +94,9 @@ class SettingsActivity : ComponentActivity() {
 
     private fun offerBlocker() {
         BlockerPrompt.show(this, extensions, onDeclined = ::render) { installed ->
-            if (!installed) {
+            if (installed) {
+                (application as App).browser.onBlockerInstalled()
+            } else {
                 Toast.makeText(this, BlockerPrompt.FAILED, Toast.LENGTH_LONG).show()
             }
         }

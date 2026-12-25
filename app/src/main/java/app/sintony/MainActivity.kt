@@ -33,6 +33,10 @@ class MainActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this, goBack)
         browser.onHandlesBackChanged = { goBack.isEnabled = it }
+        browser.onReopened = {
+            geckoView.releaseSession()
+            geckoView.setSession(browser.session)
+        }
 
         publishSettingsShortcut()
         if (!extensions.welcomeSeen) offerBlocker()
@@ -40,11 +44,10 @@ class MainActivity : ComponentActivity() {
 
     private fun offerBlocker() {
         BlockerPrompt.show(this, extensions) { installed ->
-            if (!installed) {
+            if (installed) {
+                browser.onBlockerInstalled()
+            } else {
                 Toast.makeText(this, BlockerPrompt.FAILED, Toast.LENGTH_LONG).show()
-            } else if (!browser.playback.isPlaying) {
-                // Sesión nueva para que el bloqueador actúe desde el principio.
-                browser.restart()
             }
         }
     }
@@ -62,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         browser.onHandlesBackChanged = null
+        browser.onReopened = null
         // Suelta la vista sin cerrar la sesión.
         geckoView.releaseSession()
         super.onDestroy()

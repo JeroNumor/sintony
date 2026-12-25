@@ -21,6 +21,9 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
 
     var onHandlesBackChanged: ((Boolean) -> Unit)? = null
 
+    /** Al cerrarse, la sesión suelta la superficie de dibujo: la vista debe volver a unirse. */
+    var onReopened: (() -> Unit)? = null
+
     val session = GeckoSession(
         GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
@@ -56,15 +59,22 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         onHandlesBackChanged?.invoke(handlesBack)
     }
 
-    /** Empieza de cero sin perder el inicio de sesión, que guarda el motor. */
-    fun restart() {
+    /**
+     * Abre una sesión nueva para que el bloqueador recién instalado actúe desde el principio, sin
+     * cortar lo que suene. El inicio de sesión no se pierde: lo guarda el motor.
+     */
+    fun onBlockerInstalled() {
+        if (playback.isPlaying) return
         playback.reset()
         session.close()
         openHome()
     }
 
     private fun openHome() {
-        if (!session.isOpen) session.open(runtime)
+        if (!session.isOpen) {
+            session.open(runtime)
+            onReopened?.invoke()
+        }
         // Las extensiones necesitan saber cuál es la pestaña activa.
         runtime.webExtensionController.setTabActive(session, true)
         session.loadUri(HostPolicy.HOME)
