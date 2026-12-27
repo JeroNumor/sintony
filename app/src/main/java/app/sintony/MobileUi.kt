@@ -11,6 +11,7 @@ class MobileUi(
     private val runtime: GeckoRuntime,
     private val session: GeckoSession,
     private val onState: (State) -> Unit,
+    private val onReady: () -> Unit,
     private val openSettings: () -> Unit,
 ) {
     enum class Repeat { OFF, ALL, ONE }
@@ -63,6 +64,7 @@ class MobileUi(
             val json = message as? JSONObject ?: return
             when (json.optString("type")) {
                 "settings" -> openSettings()
+                "ready" -> onReady()
                 "log" -> Log.i(TAG, "Adaptación: ${json.optString("text")}")
                 "state" -> state = State(
                     library = json.optBoolean("library"),

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android usa este fondo también detrás del icono de arranque. -->
+    <style name="Theme.Sintony.Main" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_ink</item>
+    </style>
+</resources>

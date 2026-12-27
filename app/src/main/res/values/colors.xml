@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand_orange">#FF8A1F</color>
+    <!-- La misma tinta que la onda del logo y la barra inferior. -->
+    <color name="brand_ink">#14171F</color>
 </resources>

@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -11,6 +13,7 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSession.PermissionDelegate.ContentPermission
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebRequestError
 
 /** Única pestaña de la app, con la vista de escritorio del reproductor web. */
 class BrowserSession(private val context: Context, private val runtime: GeckoRuntime) {
@@ -24,6 +27,19 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     /** Al cerrarse, la sesión suelta la superficie de dibujo: la vista debe volver a unirse. */
     var onReopened: (() -> Unit)? = null
 
+    var onLoadingChanged: ((Boolean) -> Unit)? = null
+
+    /** Desde que se pide la página hasta que está adaptada, falla o tarda demasiado. */
+    var loading = true
+        private set(value) {
+            if (field == value) return
+            field = value
+            onLoadingChanged?.invoke(value)
+        }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val stopLoading = Runnable { loading = false }
+
     val session = GeckoSession(
         GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
@@ -32,7 +48,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             .build(),
     )
 
-    private val mobileUi = MobileUi(runtime, session, ::onUiState) {
+    private val mobileUi = MobileUi(runtime, session, ::onUiState, onReady = stopLoading::run) {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -71,6 +87,10 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     }
 
     private fun openHome() {
+        loading = true
+        main.removeCallbacks(stopLoading)
+        // Si la web cambia y no se puede adaptar, se muestra la original.
+        main.postDelayed(stopLoading, LOADING_LIMIT_MS)
         if (!session.isOpen) {
             session.open(runtime)
             onReopened?.invoke()
@@ -114,6 +134,15 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             }
             return GeckoResult.deny()
         }
+
+        override fun onLoadError(
+            session: GeckoSession,
+            uri: String?,
+            error: WebRequestError,
+        ): GeckoResult<String>? {
+            loading = false
+            return null
+        }
     }
 
     private inner class Content : GeckoSession.ContentDelegate {
@@ -140,6 +169,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
 
     private companion object {
         const val TAG = "Sintony"
+        const val LOADING_LIMIT_MS = 15_000L
 
         val PLAYBACK_PERMISSIONS = setOf(
             GeckoSession.PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS,

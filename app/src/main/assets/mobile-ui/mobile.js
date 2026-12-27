@@ -298,6 +298,7 @@
       scheduleSync();
     });
     log("aplicada");
+    port.postMessage({ type: "ready" });
 
     // Al final: puede tardar, y los controles ya deben responder mientras tanto.
     await expandLibrary();
