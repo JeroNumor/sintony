@@ -13,11 +13,8 @@
   El aleatorio alterna solo entre normal y desactivado. Confirmado.
 - [x] **Adaptación móvil.** Barra propia, biblioteca en mosaico y reproductor en dos filas.
   Confirmado en el Pixel 8 Pro.
-
-## Por confirmar antes de publicar
-
-- [ ] **Sin música justo después de instalar uBlock Origin.** Ahora se abre una sesión nueva
-  al terminar. Es una hipótesis: probar con una instalación limpia (borra el inicio de sesión).
+- [x] **Sin música justo después de instalar uBlock Origin.** Se abre una sesión nueva al
+  terminar. Confirmado con una instalación limpia en el Pixel 8 Pro.
 
 ## Por resolver
 
