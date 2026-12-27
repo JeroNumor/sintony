@@ -6,7 +6,7 @@
 
 Sintony es una app no oficial para Android que abre el reproductor web de Spotify en su versión de escritorio y la adapta a la pantalla del móvil, para que tengas tu biblioteca completa.
 
-[![versión: v0.1.1](https://img.shields.io/badge/versi%C3%B3n-v0.1.1-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.1) [![licencia: GPLv3](https://img.shields.io/badge/licencia-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![hecha con: Claude Code](https://img.shields.io/badge/hecha%20con-Claude%20Code-D97757)](#hecha-con-ia)
+[![versión: v0.1.1](https://img.shields.io/badge/versi%C3%B3n-v0.1.1-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.1) [![licencia: GPLv3](https://img.shields.io/badge/licencia-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![uso de IA: Claude Code](https://img.shields.io/badge/uso%20de%20IA-Claude%20Code-D97757)](#uso-de-ia)
 
 **[Descargar Sintony-0.1.1.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.1/Sintony-0.1.1.apk)**
 
@@ -20,9 +20,9 @@ Sintony es una app no oficial para Android que abre el reproductor web de Spotif
 
 Sintony está en una etapa de desarrollo muy temprana y lo más seguro es que tenga muchos errores. Si encuentras alguno, [repórtalo](https://github.com/JeroNumor/sintony/issues) si puedes. Indica el modelo del móvil, la versión de Android, la de Sintony y qué estabas haciendo cuando falló.
 
-## Hecha con IA
+## Uso de IA
 
-Sintony se ha hecho con [Claude Code](https://claude.com/claude-code), el asistente de IA de Anthropic. El código, estas guías y el logo se han creado con él. JeroNumor dirige el proyecto, toma las decisiones y prueba la app en un móvil.
+Sintony se desarrolla con ayuda de [Claude Code](https://claude.com/claude-code), el asistente de IA de Anthropic. Se ha usado para el código, estas guías y el logo. JeroNumor dirige el proyecto, toma las decisiones y prueba la app en un móvil.
 
 ## Funciones
 
