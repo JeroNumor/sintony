@@ -47,6 +47,7 @@ class Playback(
     private var hasFocus = false
     private var resumeOnFocus = false
     private var listeningForNoise = false
+    private var pauseRequested = false
 
     var isPlaying = false
         private set
@@ -95,6 +96,7 @@ class Playback(
     }
 
     private val shutDown = Runnable { reset() }
+    private val letSleep = Runnable { sleep() }
 
     fun play() {
         web?.play()
@@ -102,6 +104,7 @@ class Playback(
 
     fun pause() {
         resumeOnFocus = false
+        pauseRequested = true
         web?.pause()
     }
 
@@ -125,6 +128,7 @@ class Playback(
     fun reset() {
         main.removeCallbacks(shutDown)
         markStopped()
+        sleep()
         abandonFocus()
         web = null
         metadata = null
@@ -194,9 +198,11 @@ class Playback(
             return
         }
         isPlaying = true
+        pauseRequested = false
         clock.setRunning(true)
         resumeOnFocus = false
         controls.isActive = true
+        main.removeCallbacks(letSleep)
         this.session.setPriorityHint(GeckoSession.PRIORITY_HIGH)
         wakeLock.acquire(WAKE_LOCK_LIMIT_MS)
         listenForNoise(true)
@@ -216,11 +222,28 @@ class Playback(
     }
 
     private fun markStopped() {
+        val wasPlaying = isPlaying
         isPlaying = false
         clock.setRunning(false)
+        listenForNoise(false)
+        if (pauseRequested) sleep() else if (wasPlaying) stayAwakeForNextTrack()
+    }
+
+    /**
+     * Entre dos canciones, y sobre todo con un anuncio bloqueado, la web pasa unos segundos sin
+     * sonar. Con la pantalla apagada, el móvil se dormía justo entonces y la lista tardaba hasta
+     * un minuto en seguir.
+     */
+    private fun stayAwakeForNextTrack() {
+        wakeLock.acquire(GAP_LIMIT_MS)
+        main.removeCallbacks(letSleep)
+        main.postDelayed(letSleep, GAP_LIMIT_MS)
+    }
+
+    private fun sleep() {
+        main.removeCallbacks(letSleep)
         session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT)
         if (wakeLock.isHeld) wakeLock.release()
-        listenForNoise(false)
     }
 
     private fun startService() {
@@ -339,6 +362,7 @@ class Playback(
         private const val TAG = "Sintony"
         private const val ARTWORK_SIZE = 512
         private const val SHUTDOWN_DELAY_MS = 30_000L
+        private const val GAP_LIMIT_MS = 60_000L
 
         /** Tope de seguridad; se renueva cada vez que empieza a sonar algo. */
         private const val WAKE_LOCK_LIMIT_MS = 4 * 60 * 60 * 1000L
