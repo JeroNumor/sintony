@@ -9,6 +9,9 @@ class PlaybackClock(private val now: () -> Long) {
     private var anchorTime = 0L
     private var running = false
 
+    /** Cuándo empezó a llegar la posición de una pista nueva, quizá antes que su título. */
+    private var startedAt: Long? = null
+
     var durationMs: Long? = null
         private set
 
@@ -24,9 +27,12 @@ class PlaybackClock(private val now: () -> Long) {
         }
 
     fun update(positionSeconds: Double, durationSeconds: Double, playbackRate: Double) {
-        durationMs = durationSeconds.toMillis()?.takeIf { it > 0L }
+        val duration = durationSeconds.toMillis()?.takeIf { it > 0L }
+        val position = positionSeconds.toMillis()
+        if (startsTrack(position, duration)) startedAt = now()
+        durationMs = duration
         rate = playbackRate.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
-        moveTo(positionSeconds.toMillis())
+        moveTo(position)
     }
 
     fun seekTo(positionMs: Long) = moveTo(positionMs)
@@ -40,17 +46,27 @@ class PlaybackClock(private val now: () -> Long) {
     }
 
     /**
-     * Olvida la posición al cambiar de pista, salvo que acabe de llegar: la web puede
-     * enviar la posición de la pista nueva justo antes que su título.
+     * Olvida la posición al cambiar de pista, salvo que ya sea la de la nueva: la web suele
+     * enviarla antes que el título, y con la pantalla apagada pasa más de un segundo entre ambos.
      */
     fun onTrackChanged() {
-        if (now() - anchorTime > FRESH_MS) clear()
+        val started = startedAt
+        startedAt = null
+        if (started != null && now() - started <= TITLE_LIMIT_MS) return
+        clear()
     }
 
     fun clear() {
         anchorPosition = null
         durationMs = null
         rate = 1.0
+        startedAt = null
+    }
+
+    /** Una pista nueva cambia la duración o hace retroceder la posición. */
+    private fun startsTrack(position: Long?, duration: Long?): Boolean {
+        val reached = positionMs ?: return true
+        return duration != durationMs || (position != null && position < reached - JUMP_MS)
     }
 
     private fun moveTo(position: Long?) {
@@ -61,6 +77,10 @@ class PlaybackClock(private val now: () -> Long) {
     private fun Double.toMillis(): Long? = if (isFinite()) (this * 1000).toLong() else null
 
     private companion object {
-        const val FRESH_MS = 1_000L
+        /** Pasado este tiempo, el salto era dentro de la misma pista. */
+        const val TITLE_LIMIT_MS = 10_000L
+
+        /** Margen para los pequeños ajustes que hace la web mientras suena. */
+        const val JUMP_MS = 2_000L
     }
 }
