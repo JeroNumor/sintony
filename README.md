@@ -1,10 +1,18 @@
+<div align="center">
+
 <img src="docs/logo.svg" alt="" width="112">
 
 # Sintony
 
+Sintony is an unofficial Android app that opens the Spotify web player in its desktop layout and adapts it to a phone screen, so your full library is available.
+
+[![release: v0.1.1](https://img.shields.io/badge/release-v0.1.1-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.1) [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue)
+
+**[Download Sintony-0.1.1.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.1/Sintony-0.1.1.apk)**
+
 [Español](README.es.md)
 
-Sintony is an unofficial Android app that opens the Spotify web player in its desktop layout and adapts it to a phone screen, so your full library is available.
+</div>
 
 > Sintony is an independent project. It is not affiliated with, endorsed by or sponsored by Spotify. Spotify is a trademark of its owner.
 
