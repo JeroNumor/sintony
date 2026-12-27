@@ -17,8 +17,5 @@
   terminar. Confirmado con una instalación limpia en el Pixel 8 Pro.
 - [x] **Arranque lento.** De unos 7,4 s a 5,9 s en el Pixel 8 Pro: se desactivan los service
   workers y se adelanta el proceso de DRM. El resto es sobre todo la carga del reproductor.
-
-## Por resolver
-
-- [ ] **Sin conexión se queda una pantalla oscura vacía.** Falta un aviso y un botón para
-  reintentar.
+- [x] **Sin conexión se quedaba una pantalla oscura vacía.** Ahora hay un aviso con un botón para
+  reintentar. Confirmado en el Pixel 8 Pro.

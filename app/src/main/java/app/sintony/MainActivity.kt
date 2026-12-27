@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         geckoView = GeckoView(this)
         val container = FrameLayout(this).apply { addView(geckoView) }
         // La tapa ocupa toda la ventana, como el icono de arranque, para quedar alineada con él.
-        val cover = LoadingCover(this)
+        val cover = LoadingCover(this, onRetry = browser::retry)
         setContentView(
             FrameLayout(this).apply {
                 addView(container)
@@ -46,8 +46,8 @@ class MainActivity : ComponentActivity() {
             geckoView.setSession(browser.session)
         }
 
-        cover.visibility = if (browser.loading) View.VISIBLE else View.GONE
-        browser.onLoadingChanged = cover::show
+        cover.show(browser.page, animate = false)
+        browser.onPageChanged = { cover.show(it) }
 
         publishSettingsShortcut()
         if (!extensions.welcomeSeen) offerBlocker()
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         browser.onHandlesBackChanged = null
         browser.onReopened = null
-        browser.onLoadingChanged = null
+        browser.onPageChanged = null
         // Suelta la vista sin cerrar la sesión.
         geckoView.releaseSession()
         super.onDestroy()

@@ -20,6 +20,9 @@ import org.mozilla.geckoview.WebRequestError
 
 /** Única pestaña de la app, con la vista de escritorio del reproductor web. */
 class BrowserSession(private val context: Context, private val runtime: GeckoRuntime) {
+    /** [LOADING] dura desde que se pide la página hasta que está adaptada. */
+    enum class Page { LOADING, READY, FAILED }
+
     private var webCanGoBack = false
 
     /** Indica si el botón Atrás tiene algo que hacer dentro de la app. */
@@ -30,20 +33,22 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     /** Al cerrarse, la sesión suelta la superficie de dibujo: la vista debe volver a unirse. */
     var onReopened: (() -> Unit)? = null
 
-    var onLoadingChanged: ((Boolean) -> Unit)? = null
+    var onPageChanged: ((Page) -> Unit)? = null
 
-    /** Desde que se pide la página hasta que está adaptada, falla o tarda demasiado. */
-    var loading = true
+    var page = Page.LOADING
         private set(value) {
             if (field == value) return
             field = value
-            if (!value) mediaWarmup.stop()
-            onLoadingChanged?.invoke(value)
+            if (value != Page.LOADING) mediaWarmup.stop()
+            onPageChanged?.invoke(value)
         }
 
     private val mediaWarmup = MediaWarmup(context)
     private val main = Handler(Looper.getMainLooper())
-    private val stopLoading = Runnable { loading = false }
+
+    /** Si la página ya muestra algo, es que no se puede adaptar: mejor la original que nada. */
+    private val stopWaiting = Runnable { page = if (painted) Page.READY else Page.FAILED }
+    private var painted = false
 
     val session = GeckoSession(
         GeckoSessionSettings.Builder()
@@ -53,7 +58,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             .build(),
     )
 
-    private val mobileUi = MobileUi(runtime, session, ::onUiState, onReady = stopLoading::run) {
+    private val mobileUi = MobileUi(runtime, session, ::onUiState, onReady = ::onPageReady) {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -109,11 +114,20 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         openHome()
     }
 
+    /** La adaptación avisa cuando ha terminado. */
+    private fun onPageReady() {
+        main.removeCallbacks(stopWaiting)
+        page = Page.READY
+    }
+
+    fun retry() = openHome()
+
     private fun openHome() {
-        loading = true
-        main.removeCallbacks(stopLoading)
-        // Si la web cambia y no se puede adaptar, se muestra la original.
-        main.postDelayed(stopLoading, LOADING_LIMIT_MS)
+        page = Page.LOADING
+        painted = false
+        mediaWarmup.start()
+        main.removeCallbacks(stopWaiting)
+        main.postDelayed(stopWaiting, LOADING_LIMIT_MS)
         if (!session.isOpen) {
             session.open(runtime)
             onReopened?.invoke()
@@ -163,7 +177,8 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             uri: String?,
             error: WebRequestError,
         ): GeckoResult<String>? {
-            loading = false
+            main.removeCallbacks(stopWaiting)
+            page = Page.FAILED
             return null
         }
     }
@@ -172,6 +187,12 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         override fun onCrash(session: GeckoSession) = recover()
 
         override fun onKill(session: GeckoSession) = recover()
+
+        override fun onFirstContentfulPaint(session: GeckoSession) {
+            painted = true
+            // Ha llegado tarde, pero ha llegado.
+            if (page == Page.FAILED) page = Page.READY
+        }
 
         private fun recover() {
             playback.reset()
