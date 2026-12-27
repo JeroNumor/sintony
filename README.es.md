@@ -8,6 +8,10 @@ Sintony es una app no oficial para Android que abre el reproductor web de Spotif
 
 > Sintony es un proyecto independiente. No está afiliado a Spotify ni cuenta con su respaldo o patrocinio. Spotify es una marca de su propietario.
 
+## Nota del desarrollador
+
+Sintony está en una etapa de desarrollo muy temprana y lo más seguro es que tenga muchos errores. Si encuentras alguno, [repórtalo](https://github.com/JeroNumor/sintony/issues) si puedes. Indica el modelo del móvil, la versión de Android, la de Sintony y qué estabas haciendo cuando falló.
+
 ## Funciones
 
 - Biblioteca completa en mosaico de dos columnas, con una barra inferior para Inicio, Buscar, Biblioteca y Ajustes.
@@ -28,48 +32,17 @@ Sintony es una app no oficial para Android que abre el reproductor web de Spotif
 
 - Un móvil ARM de 64 bits (arm64-v8a) con Android 10 o posterior.
 - Una cuenta de Spotify.
-- Unos 210 MB para el APK de depuración, porque incluye el motor de Firefox.
+- Unos 210 MB para el APK, porque incluye el motor de Firefox.
 
 Se ha probado en un Pixel 8 Pro con Android 17.
 
 ## Instalación
 
-Todavía no hay un APK listo para descargar, así que hay que compilarlo.
+1. En el móvil, abre la [página de versiones](https://github.com/JeroNumor/sintony/releases) y descarga el archivo `Sintony-<versión>.apk` de la más reciente.
+2. Abre el archivo. Android te pedirá permiso para instalar apps de ese origen.
+3. Confirma la instalación.
 
-### 1. Prepara el ordenador
-
-- Instala JDK 17.
-- Instala el SDK de Android con `platform-tools`, `platforms;android-37.2` y `build-tools;37.0.0`.
-- Define `ANDROID_HOME` con la carpeta del SDK. Por ejemplo, en Linux:
-
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-```
-
-### 2. Compila
-
-Descarga o clona este repositorio, abre una terminal en su carpeta y ejecuta:
-
-```bash
-./gradlew assembleDebug
-```
-
-En Windows, usa `gradlew.bat assembleDebug`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`.
-
-### 3. Instálala en el móvil
-
-1. En el móvil, abre Ajustes, entra en Información del teléfono y pulsa siete veces Número de compilación.
-2. En Opciones de desarrollador, activa la depuración por USB.
-3. Conecta el móvil por USB y acepta el aviso.
-4. Ejecuta:
-
-```bash
-"$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/debug/Sintony-*-debug.apk
-```
-
-También puedes copiar el APK al móvil y abrirlo allí. Android te pedirá permiso para instalar apps de ese origen.
-
-Para actualizar, descarga el código más reciente y repite los pasos 2 y 3 en el mismo ordenador. La sesión se conserva. Un APK compilado en otro ordenador lleva una firma distinta, y Android te pedirá desinstalar antes el anterior.
+Para actualizar, descarga el APK nuevo e instálalo encima del actual. La sesión se conserva. Si Android avisa de un conflicto con el paquete, la copia instalada lleva otra firma: desinstálala antes. Eso cierra tu sesión.
 
 ## Uso
 
@@ -97,13 +70,18 @@ Para actualizar, descarga el código más reciente y repite los pasos 2 y 3 en e
 | La reproducción falla con uBlock Origin activado | Desactívalo en Ajustes y prueba otra vez |
 | La música se para con la pantalla apagada | Excluye Sintony de la optimización de batería |
 | Aparece la página original de escritorio | Puede que el reproductor web haya cambiado. Abre una incidencia con la versión de la app |
-| Arranque lento | Es un problema conocido, más notable en la versión de depuración |
+| Arranque lento | Es un problema conocido |
 
 ## Desarrollo
 
+Para compilar la app necesitas JDK 17 y el SDK de Android con `platform-tools`, `platforms;android-37.2` y `build-tools;37.0.0`. Define `ANDROID_HOME` con la carpeta del SDK. Por ejemplo, en Linux:
+
 ```bash
+export ANDROID_HOME="$HOME/Android/Sdk"
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
+
+En Windows, usa `gradlew.bat`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`. Su firma es distinta de la del publicado, así que no se pueden instalar uno encima del otro.
 
 - `app/src/main/java/app/sintony`: la app de Android, escrita en Kotlin sobre GeckoView.
 - `app/src/main/assets/mobile-ui`: la extensión que adapta la página. Los elementos que busca están en `selectors.js` y los estilos en `mobile.css`.

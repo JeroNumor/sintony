@@ -8,6 +8,10 @@ Sintony is an unofficial Android app that opens the Spotify web player in its de
 
 > Sintony is an independent project. It is not affiliated with, endorsed by or sponsored by Spotify. Spotify is a trademark of its owner.
 
+## Developer's note
+
+Sintony is at a very early stage of development and most likely has many bugs. If you find one, please [report it](https://github.com/JeroNumor/sintony/issues) if you can. Include your phone model, Android version, Sintony version and what you were doing when it failed.
+
 ## Features
 
 - Full library in a two-column grid, with a bottom bar for Home, Search, Library and Settings.
@@ -28,48 +32,17 @@ Sintony is an unofficial Android app that opens the Spotify web player in its de
 
 - A 64-bit ARM phone (arm64-v8a) with Android 10 or later.
 - A Spotify account.
-- Around 210 MB for the debug APK, because it includes the Firefox engine.
+- Around 210 MB for the APK, because it includes the Firefox engine.
 
 It has been tested on a Pixel 8 Pro with Android 17.
 
 ## Install
 
-There is no prebuilt APK yet, so you need to build it.
+1. On your phone, open the [releases page](https://github.com/JeroNumor/sintony/releases) and download the `Sintony-<version>.apk` file from the most recent one.
+2. Open the file. Android will ask for permission to install apps from that source.
+3. Confirm the installation.
 
-### 1. Prepare your computer
-
-- Install JDK 17.
-- Install the Android SDK with `platform-tools`, `platforms;android-37.2` and `build-tools;37.0.0`.
-- Set `ANDROID_HOME` to the SDK folder. For example, on Linux:
-
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-```
-
-### 2. Build
-
-Download or clone this repository, open a terminal in its folder and run:
-
-```bash
-./gradlew assembleDebug
-```
-
-On Windows, use `gradlew.bat assembleDebug`. The APK is created at `app/build/outputs/apk/debug/Sintony-<version>-debug.apk`.
-
-### 3. Install on the phone
-
-1. On the phone, open Settings, then About phone, and tap Build number seven times.
-2. In Developer options, turn on USB debugging.
-3. Connect the phone by USB and accept the prompt.
-4. Run:
-
-```bash
-"$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/debug/Sintony-*-debug.apk
-```
-
-You can also copy the APK to the phone and open it there. Android will ask for permission to install apps from that source.
-
-To update, get the latest code and repeat steps 2 and 3 on the same computer. Your session is kept. An APK built on another computer has a different signature, so Android will ask you to uninstall the previous one first.
+To update, download the newer APK and install it over the current one. Your session is kept. If Android reports a package conflict, the installed copy has a different signature: uninstall it first. That signs you out.
 
 ## Use
 
@@ -99,13 +72,18 @@ The app's own menus are in Spanish for now.
 | Playback fails with uBlock Origin on | Turn it off in Settings and try again |
 | Music stops with the screen off | Exclude Sintony from battery optimisation |
 | The original desktop page appears | The web player may have changed. Open an issue with your app version |
-| Slow start | Known issue, more noticeable in debug builds |
+| Slow start | Known issue |
 
 ## Development
 
+To build the app you need JDK 17 and the Android SDK with `platform-tools`, `platforms;android-37.2` and `build-tools;37.0.0`. Set `ANDROID_HOME` to the SDK folder. For example, on Linux:
+
 ```bash
+export ANDROID_HOME="$HOME/Android/Sdk"
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
+
+On Windows, use `gradlew.bat`. The APK is created at `app/build/outputs/apk/debug/Sintony-<version>-debug.apk`. Its signature is different from the published one, so they cannot be installed over each other.
 
 - `app/src/main/java/app/sintony`: the Android app, written in Kotlin on top of GeckoView.
 - `app/src/main/assets/mobile-ui`: the extension that adapts the page. The elements it looks for are in `selectors.js`, and the styles in `mobile.css`.
