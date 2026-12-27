@@ -7,7 +7,10 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.annotation.OptIn
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.ExperimentalGeckoViewApi
+import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -34,9 +37,11 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         private set(value) {
             if (field == value) return
             field = value
+            if (!value) mediaWarmup.stop()
             onLoadingChanged?.invoke(value)
         }
 
+    private val mediaWarmup = MediaWarmup(context)
     private val main = Handler(Looper.getMainLooper())
     private val stopLoading = Runnable { loading = false }
 
@@ -62,8 +67,26 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         session.navigationDelegate = Navigation()
         session.contentDelegate = Content()
         session.open(runtime)
+        mediaWarmup.start()
         // La página se carga después para que la adaptación actúe desde el principio.
-        mobileUi.install(onFinished = ::openHome)
+        disableServiceWorkers { mobileUi.install(onFinished = ::openHome) }
+    }
+
+    /**
+     * La web instala un «service worker» para guardar archivos que el motor ya guarda por su
+     * cuenta, y cada carga esperaba cerca de un segundo a que arrancase.
+     */
+    @OptIn(ExperimentalGeckoViewApi::class)
+    private fun disableServiceWorkers(onFinished: () -> Unit) {
+        GeckoPreferenceController
+            .setGeckoPref(SERVICE_WORKERS, false, GeckoPreferenceController.PREF_BRANCH_USER)
+            .accept(
+                { onFinished() },
+                { error ->
+                    Log.w(TAG, "No se pudieron desactivar los service workers", error)
+                    onFinished()
+                },
+            )
     }
 
     fun goBack() {
@@ -169,6 +192,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
 
     private companion object {
         const val TAG = "Sintony"
+        const val SERVICE_WORKERS = "dom.serviceWorkers.enabled"
         const val LOADING_LIMIT_MS = 15_000L
 
         val PLAYBACK_PERMISSIONS = setOf(

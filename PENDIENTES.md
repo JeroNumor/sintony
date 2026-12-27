@@ -15,8 +15,10 @@
   Confirmado en el Pixel 8 Pro.
 - [x] **Sin música justo después de instalar uBlock Origin.** Se abre una sesión nueva al
   terminar. Confirmado con una instalación limpia en el Pixel 8 Pro.
+- [x] **Arranque lento.** De unos 7,4 s a 5,9 s en el Pixel 8 Pro: se desactivan los service
+  workers y se adelanta el proceso de DRM. El resto es sobre todo la carga del reproductor.
 
 ## Por resolver
 
-- [ ] **Arranque lento.** Medir primero cuánto corresponde al motor y cuánto a la web, y
-  comparar con una compilación de publicación (ahora se usa la de depuración).
+- [ ] **Sin conexión se queda una pantalla oscura vacía.** Falta un aviso y un botón para
+  reintentar.
