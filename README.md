@@ -6,7 +6,7 @@
 
 Sintony is an unofficial Android app that opens the Spotify web player in its desktop layout and adapts it to a phone screen, so your full library is available.
 
-[![release: v0.1.1](https://img.shields.io/badge/release-v0.1.1-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.1) [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue)
+[![release: v0.1.1](https://img.shields.io/badge/release-v0.1.1-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.1) [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![made with: Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-D97757)](#made-with-ai)
 
 **[Download Sintony-0.1.1.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.1/Sintony-0.1.1.apk)**
 
@@ -19,6 +19,10 @@ Sintony is an unofficial Android app that opens the Spotify web player in its de
 ## Developer's note
 
 Sintony is at a very early stage of development and most likely has many bugs. If you find one, please [report it](https://github.com/JeroNumor/sintony/issues) if you can. Include your phone model, Android version, Sintony version and what you were doing when it failed.
+
+## Made with AI
+
+Sintony has been made with [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant. The code, these guides and the logo were created with it. JeroNumor directs the project, makes the decisions and tests the app on a phone.
 
 ## Features
 
