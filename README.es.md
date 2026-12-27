@@ -54,7 +54,7 @@ Descarga o clona este repositorio, abre una terminal en su carpeta y ejecuta:
 ./gradlew assembleDebug
 ```
 
-En Windows, usa `gradlew.bat assembleDebug`. El APK se crea en `app/build/outputs/apk/debug/app-debug.apk`.
+En Windows, usa `gradlew.bat assembleDebug`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`.
 
 ### 3. Instálala en el móvil
 
@@ -64,7 +64,7 @@ En Windows, usa `gradlew.bat assembleDebug`. El APK se crea en `app/build/output
 4. Ejecuta:
 
 ```bash
-"$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/debug/app-debug.apk
+"$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/debug/Sintony-*-debug.apk
 ```
 
 También puedes copiar el APK al móvil y abrirlo allí. Android te pedirá permiso para instalar apps de ese origen.

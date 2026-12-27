@@ -32,8 +32,8 @@ android {
         applicationId = "app.sintony"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     if (signing != null) {
@@ -54,6 +54,16 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// El nombre del APK lleva la versión: Sintony-0.1.1.apk, Sintony-0.1.1-debug.apk.
+androidComponents {
+    onVariants { variant ->
+        val suffix = if (variant.name == "release") "" else "-${variant.name}"
+        variant.outputs.forEach { output ->
+            output.outputFileName.set(output.versionName.map { "Sintony-$it$suffix.apk" })
+        }
     }
 }
 
