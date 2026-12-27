@@ -80,7 +80,6 @@ The app's own menus are in Spanish for now.
 
 | Problem | What to try |
 |---|---|
-| No sound after installing uBlock Origin | Close the app from recent apps and open it again |
 | Playback fails with uBlock Origin on | Turn it off in Settings and try again |
 | Music stops with the screen off | Exclude Sintony from battery optimisation |
 | The original desktop page appears | The web player may have changed. Open an issue with your app version |

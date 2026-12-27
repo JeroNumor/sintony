@@ -78,7 +78,6 @@ Para actualizar, descarga el APK nuevo e instálalo encima del actual. La sesió
 
 | Problema | Qué probar |
 |---|---|
-| No suena nada tras instalar uBlock Origin | Cierra la app desde recientes y vuelve a abrirla |
 | La reproducción falla con uBlock Origin activado | Desactívalo en Ajustes y prueba otra vez |
 | La música se para con la pantalla apagada | Excluye Sintony de la optimización de batería |
 | Aparece la página original de escritorio | Puede que el reproductor web haya cambiado. Abre una incidencia con la versión de la app |
