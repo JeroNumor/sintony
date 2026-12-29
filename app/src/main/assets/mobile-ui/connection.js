@@ -14,13 +14,21 @@
   // Deja que la web agote antes sus propios intentos.
   const GRACE_MS = 20_000;
 
+  const record = (name, fields) => window.sintonyRecord?.(name, fields);
+
   let socket = null;
   let lostAt = 0;
 
   window.WebSocket = new Proxy(window.WebSocket, {
     construct(target, args, newTarget) {
       const created = Reflect.construct(target, args, newTarget);
-      if (/^wss:\/\/([^/]+-)?dealer\./.test(created.url)) socket = created;
+      if (/^wss:\/\/([^/]+-)?dealer\./.test(created.url)) {
+        socket = created;
+        created.addEventListener("open", () => record("socket.open"));
+        created.addEventListener("close", ({ code, wasClean }) =>
+          record("socket.close", { codigo: code, limpio: wasClean }),
+        );
+      }
       return created;
     },
   });
@@ -35,6 +43,7 @@
     lostAt ||= now;
     if (now - lostAt < grace) return;
     lostAt = now;
+    record("socket.announce");
     window.dispatchEvent(new Event("online"));
   }
 

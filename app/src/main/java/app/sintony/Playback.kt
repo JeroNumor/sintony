@@ -19,6 +19,7 @@ import android.os.SystemClock
 import android.util.Log
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession
+import kotlin.math.abs
 import android.media.session.MediaSession as SystemMediaSession
 
 /**
@@ -48,6 +49,7 @@ class Playback(
     private var resumeOnFocus = false
     private var listeningForNoise = false
     private var pauseRequested = false
+    private var trackNumber = 0
 
     var isPlaying = false
         private set
@@ -70,9 +72,13 @@ class Playback(
             override fun onSkipToNext() = next()
             override fun onSkipToPrevious() = previous()
             override fun onCustomAction(action: String, extras: Bundle?) {
-                if (action == MobileUi.SHUFFLE || action == MobileUi.REPEAT) sendToPage(action)
+                if (action == MobileUi.SHUFFLE || action == MobileUi.REPEAT) {
+                    order(if (action == MobileUi.SHUFFLE) "aleatorio" else "bucle")
+                    sendToPage(action)
+                }
             }
             override fun onSeekTo(pos: Long) {
+                log("orden", "tipo" to "mover", "posicion_ms" to pos)
                 web?.seekTo(pos / 1000.0, false)
                 clock.seekTo(pos)
                 publish()
@@ -92,27 +98,40 @@ class Playback(
         .build()
 
     private val noiseReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = pause()
+        override fun onReceive(context: Context, intent: Intent) {
+            log("auriculares desconectados")
+            pause()
+        }
     }
 
-    private val shutDown = Runnable { reset() }
-    private val letSleep = Runnable { sleep() }
+    private val shutDown = Runnable {
+        log("se cierra por inactividad")
+        reset()
+    }
+    private val letSleep = Runnable {
+        log("la siguiente pista no llega")
+        sleep()
+    }
 
     fun play() {
+        order("reproducir")
         web?.play()
     }
 
     fun pause() {
+        order("pausar")
         resumeOnFocus = false
         pauseRequested = true
         web?.pause()
     }
 
     fun next() {
+        order("siguiente")
         web?.nextTrack()
     }
 
     fun previous() {
+        order("anterior")
         web?.previousTrack()
     }
 
@@ -140,12 +159,14 @@ class Playback(
     }
 
     override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
+        log("sesión multimedia activada")
         main.removeCallbacks(shutDown)
         web = mediaSession
         controls.isActive = true
     }
 
     override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
+        log("sesión multimedia desactivada")
         markStopped()
         publish()
         // La web puede desactivar la sesión un instante entre dos pistas.
@@ -160,6 +181,7 @@ class Playback(
         val previous = metadata
         if (previous?.title != meta.title || previous?.artist != meta.artist) {
             clock.onTrackChanged()
+            logTrack(meta)
         }
         metadata = meta
         artwork = null
@@ -186,7 +208,10 @@ class Playback(
         mediaSession: MediaSession,
         state: MediaSession.PositionState,
     ) {
+        val expected = clock.positionMs
+        val duration = clock.durationMs
         clock.update(state.position, state.duration, state.playbackRate)
+        logJump(expected, duration)
         publish()
     }
 
@@ -194,9 +219,11 @@ class Playback(
         main.removeCallbacks(shutDown)
         web = mediaSession
         if (!gainFocus()) {
+            log("Android no concede el audio")
             mediaSession.pause()
             return
         }
+        log("suena", "posicion_ms" to clock.positionMs)
         isPlaying = true
         pauseRequested = false
         clock.setRunning(true)
@@ -212,11 +239,13 @@ class Playback(
     }
 
     override fun onPause(session: GeckoSession, mediaSession: MediaSession) {
+        log("en pausa", "pedida" to pauseRequested, "posicion_ms" to clock.positionMs)
         markStopped()
         publish()
     }
 
     override fun onStop(session: GeckoSession, mediaSession: MediaSession) {
+        log("parada", "pedida" to pauseRequested)
         markStopped()
         publish()
     }
@@ -235,6 +264,7 @@ class Playback(
      * un minuto en seguir.
      */
     private fun stayAwakeForNextTrack() {
+        log("se mantiene despierto hasta la siguiente pista")
         wakeLock.acquire(GAP_LIMIT_MS)
         main.removeCallbacks(letSleep)
         main.postDelayed(letSleep, GAP_LIMIT_MS)
@@ -243,7 +273,10 @@ class Playback(
     private fun sleep() {
         main.removeCallbacks(letSleep)
         session.setPriorityHint(GeckoSession.PRIORITY_DEFAULT)
-        if (wakeLock.isHeld) wakeLock.release()
+        if (wakeLock.isHeld) {
+            log("el móvil ya puede dormirse")
+            wakeLock.release()
+        }
     }
 
     private fun startService() {
@@ -253,6 +286,7 @@ class Playback(
         } catch (e: IllegalStateException) {
             // Android lo impide si la app llevaba tiempo en segundo plano.
             Log.w(TAG, "No se pudo iniciar el servicio de reproducción", e)
+            log("Android impide el servicio en segundo plano")
         }
     }
 
@@ -271,6 +305,16 @@ class Playback(
     }
 
     private fun onFocusChange(change: Int) {
+        log(
+            "cambio de audio",
+            "tipo" to when (change) {
+                AudioManager.AUDIOFOCUS_GAIN -> "recuperado"
+                AudioManager.AUDIOFOCUS_LOSS -> "perdido"
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> "perdido_un_momento"
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> "volumen_bajo"
+                else -> change
+            },
+        )
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 hasFocus = true
@@ -304,6 +348,36 @@ class Playback(
         } else {
             context.unregisterReceiver(noiseReceiver)
         }
+    }
+
+    private fun log(text: String, vararg fields: Pair<String, Any?>) =
+        EventLog.add("audio", text, *fields)
+
+    private fun order(type: String) = log("orden", "tipo" to type)
+
+    private fun logTrack(meta: MediaSession.Metadata) {
+        trackNumber++
+        val titles = EventLog.enabled && EventLog.includeTitles
+        log(
+            "pista",
+            "numero" to trackNumber,
+            "titulo" to if (titles) LogFormat.freeText(meta.title) else null,
+            "artista" to if (titles) LogFormat.freeText(meta.artist) else null,
+        )
+        EventLog.addPhoneState()
+    }
+
+    /** La web avisa a menudo de la posición: solo interesa si no es la que tocaba. */
+    private fun logJump(expected: Long?, duration: Long?) {
+        val position = clock.positionMs ?: return
+        val jumped = expected == null || abs(position - expected) > JUMP_MS
+        if (!jumped && duration == clock.durationMs) return
+        log(
+            "posición",
+            "posicion_ms" to position,
+            "esperada_ms" to expected,
+            "duracion_ms" to clock.durationMs,
+        )
     }
 
     private fun publish() {
@@ -363,6 +437,7 @@ class Playback(
         private const val ARTWORK_SIZE = 512
         private const val SHUTDOWN_DELAY_MS = 30_000L
         private const val GAP_LIMIT_MS = 60_000L
+        private const val JUMP_MS = 2_000L
 
         /** Tope de seguridad; se renueva cada vez que empieza a sonar algo. */
         private const val WAKE_LOCK_LIMIT_MS = 4 * 60 * 60 * 1000L

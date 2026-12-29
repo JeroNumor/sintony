@@ -25,6 +25,10 @@ class Extensions(context: Context, private val runtime: GeckoRuntime) {
     var status = Status.LOADING
         private set(value) {
             field = value
+            EventLog.setComponent(
+                "uBlock Origin",
+                listOfNotNull(version, value.name.lowercase()).joinToString(" "),
+            )
             onStatusChanged?.invoke()
         }
 

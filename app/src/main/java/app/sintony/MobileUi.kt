@@ -29,6 +29,13 @@ class MobileUi(
         private set(value) {
             if (field == value) return
             field = value
+            EventLog.add(
+                "página",
+                "controles",
+                "biblioteca" to value.library,
+                "aleatorio" to value.shuffle,
+                "bucle" to value.repeat,
+            )
             onState(value)
         }
 
@@ -37,12 +44,14 @@ class MobileUi(
         runtime.webExtensionController.ensureBuiltIn(LOCATION, ID).accept(
             { extension ->
                 if (extension != null) {
+                    EventLog.setComponent("Adaptación", extension.metaData.version)
                     session.webExtensionController.setMessageDelegate(extension, Messages(), APP)
                 }
                 onFinished()
             },
             { error ->
                 Log.w(TAG, "No se pudo instalar la adaptación móvil", error)
+                EventLog.add("página", "no se instala la adaptación")
                 onFinished()
             },
         )
@@ -52,10 +61,19 @@ class MobileUi(
         port?.postMessage(JSONObject().put("command", command))
     }
 
+    /** La página solo recoge sucesos si el registro está activado. */
+    fun sendLogState() {
+        port?.postMessage(
+            JSONObject().put("command", "log").put("enabled", EventLog.enabled),
+        )
+    }
+
     private inner class Messages : WebExtension.MessageDelegate {
         override fun onConnect(port: WebExtension.Port) {
             this@MobileUi.port = port
             port.setDelegate(Connection())
+            EventLog.add("página", "adaptación conectada")
+            sendLogState()
         }
     }
 
@@ -66,6 +84,7 @@ class MobileUi(
                 "settings" -> openSettings()
                 "ready" -> onReady()
                 "log" -> Log.i(TAG, "Adaptación: ${json.optString("text")}")
+                "event" -> EventLog.addFromWeb(json.optString("name"), json.optLong("at"), json::opt)
                 "state" -> state = State(
                     library = json.optBoolean("library"),
                     shuffle = json.opt("shuffle") as? Boolean,
@@ -83,6 +102,7 @@ class MobileUi(
             // Al recargar, la página nueva puede conectarse antes de que se cierre la vieja.
             if (this@MobileUi.port !== port) return
             this@MobileUi.port = null
+            EventLog.add("página", "adaptación desconectada")
             state = State()
         }
     }

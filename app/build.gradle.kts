@@ -32,8 +32,8 @@ android {
         applicationId = "app.sintony"
         minSdk = 29
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
     }
 
     if (signing != null) {
@@ -43,6 +43,11 @@ android {
             keyAlias = signing.getProperty("keyAlias")
             keyPassword = signing.getProperty("storePassword")
         }
+    }
+
+    buildFeatures {
+        // Para anotar la versión en el registro de fallos.
+        buildConfig = true
     }
 
     buildTypes {

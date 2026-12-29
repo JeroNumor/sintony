@@ -1,9 +1,5 @@
 package app.sintony
 
-import android.content.Intent
-import android.content.pm.ShortcutInfo
-import android.content.pm.ShortcutManager
-import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
@@ -49,7 +45,7 @@ class MainActivity : ComponentActivity() {
         cover.show(browser.page, animate = false)
         browser.onPageChanged = { cover.show(it) }
 
-        publishSettingsShortcut()
+        Shortcuts.publish(this)
         if (!extensions.welcomeSeen) offerBlocker()
     }
 
@@ -63,15 +59,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Acceso a Ajustes manteniendo pulsado el icono; funciona aunque falle la barra. */
-    private fun publishSettingsShortcut() {
-        val open = Intent(this, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW)
-        val shortcut = ShortcutInfo.Builder(this, "settings")
-            .setShortLabel("Ajustes")
-            .setIcon(Icon.createWithResource(this, android.R.drawable.ic_menu_preferences))
-            .setIntents(arrayOf(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN), open))
-            .build()
-        getSystemService(ShortcutManager::class.java).dynamicShortcuts = listOf(shortcut)
+    override fun onStart() {
+        super.onStart()
+        EventLog.add("app", "visible")
+    }
+
+    override fun onStop() {
+        EventLog.add("app", "oculta")
+        super.onStop()
     }
 
     override fun onDestroy() {

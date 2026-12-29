@@ -10,6 +10,18 @@ class App : Application() {
      */
     private val runtime: GeckoRuntime by lazy { GeckoRuntime.create(this) }
 
+    override fun onCreate() {
+        super.onCreate()
+        // Los procesos hijos del motor no escriben en el registro.
+        if (getProcessName() != packageName) return
+        EventLog.start(this)
+        val system = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            EventLog.addCrash(error)
+            system?.uncaughtException(thread, error)
+        }
+    }
+
     val extensions: Extensions by lazy { Extensions(this, runtime) }
 
     /** Vive fuera de la actividad para que cerrarla no corte el audio. */

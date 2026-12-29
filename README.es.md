@@ -18,7 +18,7 @@ Sintony es una app no oficial para Android que abre el reproductor web de Spotif
 
 ## Nota del desarrollador
 
-Sintony está en una etapa de desarrollo muy temprana y lo más seguro es que tenga muchos errores. Si encuentras alguno, [repórtalo](https://github.com/JeroNumor/sintony/issues) si puedes. Indica el modelo del móvil, la versión de Android, la de Sintony y qué estabas haciendo cuando falló.
+Sintony está en una etapa de desarrollo muy temprana y lo más seguro es que tenga muchos errores. Si encuentras alguno, [repórtalo](https://github.com/JeroNumor/sintony/issues) si puedes. Indica el modelo del móvil, la versión de Android, la de Sintony y qué estabas haciendo cuando falló. Si puedes, adjunta el [registro de fallos](#registro-de-fallos).
 
 ## Uso de IA
 
@@ -31,6 +31,7 @@ Sintony se desarrolla con ayuda de [Claude Code](https://claude.com/claude-code)
 - Aleatorio y bucle en los controles del sistema.
 - Se pausa con las llamadas y al desconectar los auriculares.
 - uBlock Origin opcional, sin modificar y descargado de Mozilla solo si lo aceptas.
+- Registro de fallos opcional, apagado por defecto y guardado solo en tu móvil.
 - Si el reproductor web cambia y la adaptación deja de encajar, se muestra la página original.
 
 ## Antes de usarla
@@ -67,12 +68,24 @@ Para actualizar, descarga el APK nuevo e instálalo encima del actual. La sesió
 | Inicio | Página principal |
 | Buscar | Búsqueda |
 | Biblioteca | Abre o cierra tu biblioteca |
-| Ajustes | Opciones de uBlock Origin |
+| Ajustes | Opciones de uBlock Origin y registro de fallos |
 
 - **Atrás** vuelve de una lista a la biblioteca desde la que la abriste.
 - **Aleatorio** alterna entre el modo normal y desactivado. El modo inteligente no se puede activar desde ese botón.
 - **La vista de la biblioteca** se cambia con el selector que está junto al orden.
 - **Ajustes** también se abre manteniendo pulsado el icono de la app.
+
+## Registro de fallos
+
+Sirve para investigar un error que ya ha pasado. Está apagado por defecto y, mientras lo esté, no anota nada.
+
+1. En **Ajustes**, activa **Registro de fallos** y usa la app con normalidad.
+2. Cuando algo falle, mantén pulsado el icono de Sintony y toca **Marcar fallo**. También hay un botón en Ajustes.
+3. En **Ajustes**, toca **Compartir registro** y elige la app con la que quieres enviarlo. Es un archivo `.txt` que puedes leer antes y adjuntar a una [incidencia](https://github.com/JeroNumor/sintony/issues).
+
+- **Qué anota:** la reproducción, las descargas de audio, la conexión, los errores y el estado del móvil (pantalla, red, batería, temperatura, memoria y reinicios), con la hora. También el modelo, la versión de Android y las versiones de la app y de uBlock Origin.
+- **Qué no anota:** tu cuenta, contraseñas, cookies, direcciones web, búsquedas, listas, IP ni el nombre de tu wifi. Las canciones aparecen numeradas. Sus títulos y artistas solo se incluyen si activas **Incluir títulos y artistas**.
+- **Dónde se guarda:** en tu móvil, 2 MB como máximo. Lo que tiene más de 7 días se borra al abrir la app. No se envía a nadie si no lo compartes, y puedes borrarlo en Ajustes.
 
 ## Solución de problemas
 
@@ -96,6 +109,7 @@ En Windows, usa `gradlew.bat`. El APK se crea en `app/build/outputs/apk/debug/Si
 
 - `app/src/main/java/app/sintony`: la app de Android, escrita en Kotlin sobre GeckoView.
 - `app/src/main/assets/mobile-ui`: la extensión que adapta la página. Los elementos que busca están en `selectors.js` y los estilos en `mobile.css`.
+- El registro de fallos se puede leer por cable con `adb shell content read --uri content://app.sintony.log/log.txt`. Si la app está en otro perfil, añade `--user <número>`.
 - Después de cambiar la extensión, sube la versión en su `manifest.json`. Si no, el motor conserva la anterior.
 
 El trabajo pendiente está en [PENDIENTES.md](PENDIENTES.md).

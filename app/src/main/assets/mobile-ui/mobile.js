@@ -8,6 +8,15 @@
   // Lo que tarda la web en asentar un cambio de modo, con margen.
   const SETTLE_MS = 1500;
   const log = (text) => port.postMessage({ type: "log", text });
+  const record = (name, fields) =>
+    port.postMessage({ type: "event", name, at: Date.now(), ...fields });
+
+  // Sucesos de los archivos que se ejecutan en el contexto de la página.
+  window.addEventListener("sintony:event", ({ detail }) => {
+    if (typeof detail !== "string") return;
+    const { name, at, ...fields } = JSON.parse(detail);
+    port.postMessage({ ...fields, type: "event", name, at });
+  });
 
   let bar = null;
   let lastState = "";
@@ -248,7 +257,12 @@
 
   const playerObserver = new MutationObserver(scheduleSync);
 
-  port.onMessage.addListener(({ command }) => {
+  port.onMessage.addListener(({ command, enabled }) => {
+    if (command === "log") {
+      const detail = enabled ? "on" : "off";
+      window.dispatchEvent(new CustomEvent("sintony:log", { detail }));
+      return;
+    }
     if (command === "closeLibrary") setLibrary(false);
     if (command === "shuffle" && shuffleButton()) toggleShuffle();
     if (command === "repeat") find(SELECTORS.repeat)?.click();
@@ -275,6 +289,8 @@
     const warning = setTimeout(() => {
       const missing = SELECTORS.required.filter((selector) => !find(selector));
       log(`en espera, falta ${missing.join(" ")}`);
+      const primero = SELECTORS.required.indexOf(missing[0]);
+      record("ui.missing", { total: missing.length, primero });
     }, 20000);
     await pageReady();
     clearTimeout(warning);
@@ -298,6 +314,7 @@
       scheduleSync();
     });
     log("aplicada");
+    record("ui.applied");
     port.postMessage({ type: "ready" });
 
     // Al final: puede tardar, y los controles ya deben responder mientras tanto.

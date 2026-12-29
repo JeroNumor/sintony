@@ -2,13 +2,13 @@
   "manifest_version": 2,
   "name": "Sintony: adaptación móvil",
   "description": "Hay que subir la versión con cada cambio: Gecko solo reinstala si es distinta.",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "browser_specific_settings": { "gecko": { "id": "mobile-ui@sintony.app" } },
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
   "content_scripts": [
     {
       "matches": ["https://open.spotify.com/*"],
-      "js": ["connection.js", "downloads.js", "playback.js"],
+      "js": ["recorder.js", "connection.js", "downloads.js", "playback.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },

@@ -14,8 +14,16 @@
   const ATTEMPTS = 4;
 
   const { fetch } = window;
+  const record = (name, fields) => window.sintonyRecord?.(name, fields);
+  let count = 0;
 
-  async function download(input, init, waitMs) {
+  async function download(input, init, waitMs, id, intento) {
+    const startedAt = performance.now();
+    let bytes = 0;
+    const note = (name, fields) => {
+      const ms = Math.round(performance.now() - startedAt);
+      record(name, { id, intento, bytes, ms, ...fields });
+    };
     const outer = init?.signal ?? (input instanceof Request ? input.signal : null);
     const controller = new AbortController();
     const cancel = () => controller.abort(outer.reason);
@@ -33,9 +41,13 @@
     };
 
     try {
+      note("download.start");
       expectData();
       const response = await fetch(input, { ...init, signal: controller.signal });
-      if (!response.ok || !response.body) return { response };
+      if (!response.ok || !response.body) {
+        note("download.status", { estado: response.status });
+        return { response };
+      }
       const chunks = [];
       const reader = response.body.getReader();
       for (;;) {
@@ -43,13 +55,19 @@
         const { done, value } = await reader.read();
         if (done) break;
         chunks.push(value);
+        bytes += value.length;
       }
       const { status, statusText, headers, url } = response;
       const complete = new Response(new Blob(chunks), { status, statusText, headers });
       Object.defineProperty(complete, "url", { value: url });
+      note("download.done", { estado: status });
       return { response: complete };
     } catch (error) {
-      if (stalled && !outer?.aborted) return { error };
+      if (stalled && !outer?.aborted) {
+        note("download.stalled", { espera_ms: waitMs });
+        return { error };
+      }
+      note(outer?.aborted ? "download.cancelled" : "download.error");
       throw error;
     } finally {
       clearTimeout(timer);
@@ -58,14 +76,16 @@
   }
 
   async function downloadWithRetries(input, init) {
+    const id = ++count;
     let options = init;
     let last;
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      last = await download(input, options, FIRST_WAIT_MS * 2 ** attempt);
+      last = await download(input, options, FIRST_WAIT_MS * 2 ** attempt, id, attempt + 1);
       if (last.response) return last.response;
       // Sin caché, para no quedar a la espera de la descarga anterior.
       options = { ...init, cache: "no-store" };
     }
+    record("download.given_up", { id });
     throw new TypeError("La descarga no responde", { cause: last.error });
   }
 

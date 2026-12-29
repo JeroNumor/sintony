@@ -39,6 +39,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         private set(value) {
             if (field == value) return
             field = value
+            log("carga", "estado" to value)
             if (value != Page.LOADING) mediaWarmup.stop()
             onPageChanged?.invoke(value)
         }
@@ -67,6 +68,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     val playback = Playback(context, session, mobileUi::send)
 
     init {
+        EventLog.onEnabledChanged = mobileUi::sendLogState
         session.mediaSessionDelegate = playback
         session.permissionDelegate = Permissions()
         session.navigationDelegate = Navigation()
@@ -89,6 +91,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
                 { onFinished() },
                 { error ->
                     Log.w(TAG, "No se pudieron desactivar los service workers", error)
+                    log("no se desactivan los service workers")
                     onFinished()
                 },
             )
@@ -109,6 +112,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
      */
     fun onBlockerInstalled() {
         if (playback.isPlaying) return
+        log("sesión nueva tras instalar el bloqueador")
         playback.reset()
         session.close()
         openHome()
@@ -120,9 +124,13 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         page = Page.READY
     }
 
-    fun retry() = openHome()
+    fun retry() {
+        log("el usuario reintenta")
+        openHome()
+    }
 
     private fun openHome() {
+        log("se abre el reproductor")
         page = Page.LOADING
         painted = false
         mediaWarmup.start()
@@ -144,6 +152,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         ): GeckoResult<Int> {
             val allowed = perm.permission in PLAYBACK_PERMISSIONS && HostPolicy.isPlayer(perm.uri)
             Log.i(TAG, "Permiso ${perm.permission}: ${if (allowed) "concedido" else "denegado"}")
+            log("permiso", "codigo" to perm.permission, "concedido" to allowed)
             return GeckoResult.fromValue(
                 if (allowed) ContentPermission.VALUE_ALLOW else ContentPermission.VALUE_DENY,
             )
@@ -178,27 +187,34 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             error: WebRequestError,
         ): GeckoResult<String>? {
             main.removeCallbacks(stopWaiting)
+            log("error al cargar", "categoria" to error.category, "codigo" to error.code)
             page = Page.FAILED
             return null
         }
     }
 
     private inner class Content : GeckoSession.ContentDelegate {
-        override fun onCrash(session: GeckoSession) = recover()
+        override fun onCrash(session: GeckoSession) = recover("el proceso de la página falla")
 
-        override fun onKill(session: GeckoSession) = recover()
+        override fun onKill(session: GeckoSession) =
+            recover("Android cierra el proceso de la página")
 
         override fun onFirstContentfulPaint(session: GeckoSession) {
             painted = true
+            log("primera imagen")
             // Ha llegado tarde, pero ha llegado.
             if (page == Page.FAILED) page = Page.READY
         }
 
-        private fun recover() {
+        private fun recover(reason: String) {
+            log(reason)
             playback.reset()
             openHome()
         }
     }
+
+    private fun log(text: String, vararg fields: Pair<String, Any?>) =
+        EventLog.add("página", text, *fields)
 
     private fun openExternally(uri: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))

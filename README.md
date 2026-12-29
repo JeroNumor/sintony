@@ -18,7 +18,7 @@ Sintony is an unofficial Android app that opens the Spotify web player in its de
 
 ## Developer's note
 
-Sintony is at a very early stage of development and most likely has many bugs. If you find one, please [report it](https://github.com/JeroNumor/sintony/issues) if you can. Include your phone model, Android version, Sintony version and what you were doing when it failed.
+Sintony is at a very early stage of development and most likely has many bugs. If you find one, please [report it](https://github.com/JeroNumor/sintony/issues) if you can. Include your phone model, Android version, Sintony version and what you were doing when it failed. If you can, attach the [error log](#error-log).
 
 ## Use of AI
 
@@ -31,6 +31,7 @@ Sintony is developed with the help of [Claude Code](https://claude.com/claude-co
 - Shuffle and repeat in the system controls.
 - Pauses for calls and when headphones are disconnected.
 - Optional uBlock Origin, unmodified and downloaded from Mozilla only if you accept.
+- Optional error log, off by default and kept only on your phone.
 - If the web player changes and the adaptation no longer fits, the original page is shown.
 
 ## Before you use it
@@ -69,12 +70,24 @@ The app's own menus are in Spanish for now.
 | Inicio | Home page |
 | Buscar | Search |
 | Biblioteca | Opens or closes your library |
-| Ajustes | Settings for uBlock Origin |
+| Ajustes | Settings for uBlock Origin and the error log |
 
 - **Back** returns from a playlist to the library it was opened from.
 - **Shuffle** switches between normal shuffle and off. Smart shuffle cannot be turned on from that button.
 - **Library view** can be changed with the selector next to the sort order.
 - **Settings** can also be opened by holding the app icon.
+
+## Error log
+
+It helps to investigate an error after it has happened. It is off by default and records nothing while it is off.
+
+1. In **Ajustes** (settings), turn on **Registro de fallos** (error log) and use the app as usual.
+2. When something fails, hold the Sintony icon and tap **Marcar fallo** (mark error). There is also a button in the settings.
+3. In **Ajustes**, tap **Compartir registro** (share log) and choose the app to send it with. It is a `.txt` file that you can read first and attach to an [issue](https://github.com/JeroNumor/sintony/issues).
+
+- **What it records:** playback, audio downloads, connection, errors and the state of the phone (screen, network, battery, temperature, memory and restarts), with the time. Also the phone model, the Android version and the versions of the app and uBlock Origin.
+- **What it does not record:** your account, passwords, cookies, web addresses, searches, playlists, IP or Wi-Fi name. Songs appear as numbers. Their titles and artists are only included if you turn on **Incluir títulos y artistas** (include titles and artists).
+- **Where it is kept:** on your phone, 2 MB at most. Anything older than 7 days is deleted when the app opens. It is not sent to anyone unless you share it, and you can delete it in the settings with **Borrar registro**.
 
 ## Troubleshooting
 
@@ -98,6 +111,7 @@ On Windows, use `gradlew.bat`. The APK is created at `app/build/outputs/apk/debu
 
 - `app/src/main/java/app/sintony`: the Android app, written in Kotlin on top of GeckoView.
 - `app/src/main/assets/mobile-ui`: the extension that adapts the page. The elements it looks for are in `selectors.js`, and the styles in `mobile.css`.
+- The error log can be read over USB with `adb shell content read --uri content://app.sintony.log/log.txt`. If the app is in another profile, add `--user <number>`.
 - After changing the extension, raise the version in its `manifest.json`. Otherwise the engine keeps the old one.
 
 Pending work is listed in [PENDIENTES.md](PENDIENTES.md), in Spanish.
