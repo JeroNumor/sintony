@@ -12,17 +12,23 @@ object HostPolicy {
     /** Proveedores externos que la web ofrece para iniciar sesión. */
     private val LOGIN_HOSTS = setOf(
         "accounts.google.com",
+        // Google pasa por aquí al terminar, para guardar la sesión en sus otros dominios.
+        "accounts.youtube.com",
         "appleid.apple.com",
         "www.facebook.com",
         "m.facebook.com",
     )
+
+    /** El mismo paso con el dominio de cada país: accounts.google.es, accounts.google.co.uk… */
+    private val GOOGLE_COUNTRY = Regex("""accounts\.google\.((com?\.)?[a-z]{2}|cat)""")
 
     fun isPlayer(uri: String): Boolean = httpsHost(uri) == PLAYER_HOST
 
     fun opensInApp(uri: String): Boolean {
         if (uri == "about:blank") return true
         val host = httpsHost(uri) ?: return false
-        return host == SERVICE_DOMAIN || host.endsWith(".$SERVICE_DOMAIN") || host in LOGIN_HOSTS
+        return host == SERVICE_DOMAIN || host.endsWith(".$SERVICE_DOMAIN") ||
+            host in LOGIN_HOSTS || GOOGLE_COUNTRY.matches(host)
     }
 
     /** Solo se entregan al navegador enlaces web, nunca esquemas como intent: o file:. */

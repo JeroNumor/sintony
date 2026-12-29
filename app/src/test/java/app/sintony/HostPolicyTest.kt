@@ -34,4 +34,30 @@ class HostPolicyTest {
         assertFalse(HostPolicy.isPlayer("https://accounts.spotify.com/"))
         assertFalse(HostPolicy.isPlayer("https://example.org/"))
     }
+
+    @Test
+    fun `el inicio de sesion con Google no sale de la app`() {
+        val steps = listOf(
+            "https://accounts.google.com/v3/signin/challenge/pwd?x=1",
+            "https://accounts.youtube.com/accounts/SetSID?ssdc=1",
+            "https://accounts.google.es/accounts/SetSID",
+            "https://accounts.google.co.uk/accounts/SetSID",
+            "https://accounts.google.com.mx/accounts/SetSID",
+        )
+        for (uri in steps) assertTrue(uri, HostPolicy.opensInApp(uri))
+    }
+
+    @Test
+    fun `los dominios parecidos a los de Google no se abren en la app`() {
+        val others = listOf(
+            "http://accounts.youtube.com/",
+            "https://www.youtube.com/",
+            "https://www.google.es/",
+            "https://accounts.google.es.ejemplo.com/",
+            "https://accounts.google.evil/",
+            "https://accounts-google.es/",
+            "https://x.accounts.google.es/",
+        )
+        for (uri in others) assertFalse(uri, HostPolicy.opensInApp(uri))
+    }
 }

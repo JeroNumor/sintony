@@ -8,7 +8,6 @@
   (`acpm_ipc timeout`). No hay rastro de un error de Sintony, pero no se descarta que su audio lo
   desencadenara. Vigilar si se repite, con el registro activado.
 - [ ] **Adaptar toda la web a la app.** Quedan partes que todavía no se han tocado.
-- [ ] **Corregir el inicio de sesión con Google.** Siempre falla.
 - [ ] **Corregir y adaptar la creación de cuenta.**
 - [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
 - [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
@@ -43,3 +42,5 @@
   Confirmado en el Pixel 8 Pro.
 - [x] **Registro de fallos (0.1.8).** Apagado por defecto, sin datos privados, con marcas y opción
   de compartir. Probado en el Pixel 8 Pro; la descarga colgada, solo con pruebas simuladas.
+- [x] **El inicio de sesión con Google siempre fallaba.** Uno de sus pasos se abría en el navegador
+  y daba un error 400; ahora se queda en la app. Confirmado en el Pixel 8 Pro.

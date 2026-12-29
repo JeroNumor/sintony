@@ -176,6 +176,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
                 // No hay pestañas: las ventanas nuevas se abren en la misma sesión.
                 session.loadUri(request.uri)
             } else if (HostPolicy.opensInBrowser(request.uri)) {
+                log("se abre en el navegador", "redireccion" to request.isRedirect)
                 openExternally(request.uri)
             }
             return GeckoResult.deny()

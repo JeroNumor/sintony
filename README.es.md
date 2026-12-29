@@ -60,7 +60,7 @@ Para actualizar, descarga el APK nuevo e instálalo encima del actual. La sesió
 ## Uso
 
 1. Abre Sintony y elige si quieres instalar uBlock Origin: **Instalar** o **Ahora no**.
-2. Inicia sesión. Lo más fiable es usar correo y contraseña, porque algunos proveedores rechazan los navegadores integrados.
+2. Inicia sesión. Se ha probado con correo y contraseña y con Google. Con Facebook y Apple todavía no.
 3. Muévete con la barra inferior:
 
 | Botón | Acción |

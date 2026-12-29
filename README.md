@@ -62,7 +62,7 @@ To update, download the newer APK and install it over the current one. Your sess
 The app's own menus are in Spanish for now.
 
 1. Open Sintony. Choose whether to install uBlock Origin: **Instalar** (install) or **Ahora no** (not now).
-2. Sign in. Email and password is the most reliable option, because some providers reject embedded browsers.
+2. Sign in. It has been tested with email and password and with Google. Facebook and Apple have not been tested yet.
 3. Use the bottom bar:
 
 | Button | Action |
