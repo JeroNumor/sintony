@@ -11,7 +11,10 @@
 - [ ] **Corregir el inicio de sesión con Google.** Siempre falla.
 - [ ] **Corregir y adaptar la creación de cuenta.**
 - [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
-- [ ] **Mejorar el aspecto de Ajustes.** Funciona, pero usa la interfaz por defecto.
+- [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
+  interfaz por defecto.
+- [ ] **Temporizador para parar la música.** Con un control deslizante de hasta 2 horas y la opción de
+  parar al llegar a la siguiente canción.
 - [ ] **Guía de bienvenida.** Un recorrido breve que explique cómo funciona la app cuando se instala
   de cero. Falta definirla.
 
