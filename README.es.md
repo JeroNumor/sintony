@@ -6,9 +6,9 @@
 
 Sintony es una app no oficial para Android que abre el reproductor web de Spotify en su versión de escritorio y la adapta a la pantalla del móvil, para que tengas tu biblioteca completa.
 
-[![versión: v0.1.7](https://img.shields.io/badge/versi%C3%B3n-v0.1.7-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.7) [![licencia: GPLv3](https://img.shields.io/badge/licencia-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![uso de IA: Claude Code](https://img.shields.io/badge/uso%20de%20IA-Claude%20Code-D97757)](#uso-de-ia)
+[![versión: v0.1.8](https://img.shields.io/badge/versi%C3%B3n-v0.1.8-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.8) [![licencia: GPLv3](https://img.shields.io/badge/licencia-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![uso de IA: Claude Code](https://img.shields.io/badge/uso%20de%20IA-Claude%20Code-D97757)](#uso-de-ia)
 
-**[Descargar Sintony-0.1.7.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.7/Sintony-0.1.7.apk)**
+**[Descargar Sintony-0.1.8.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.8/Sintony-0.1.8.apk)**
 
 [English](README.md)
 
