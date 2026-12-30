@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         container.keepClearOfSystemBars()
         geckoView.coverUntilFirstPaint(getColor(R.color.brand_ink))
         geckoView.setSession(browser.session)
+        browser.session.promptDelegate = PagePrompts(this)
 
         val goBack = object : OnBackPressedCallback(browser.handlesBack) {
             override fun handleOnBackPressed() = browser.goBack()
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity() {
         browser.onHandlesBackChanged = null
         browser.onReopened = null
         browser.onPageChanged = null
+        browser.session.promptDelegate = null
         // Suelta la vista sin cerrar la sesión.
         geckoView.releaseSession()
         super.onDestroy()

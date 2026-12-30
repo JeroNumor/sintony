@@ -8,7 +8,6 @@
   (`acpm_ipc timeout`). No hay rastro de un error de Sintony, pero no se descarta que su audio lo
   desencadenara. Vigilar si se repite, con el registro activado.
 - [ ] **Adaptar toda la web a la app.** Quedan partes que todavía no se han tocado.
-- [ ] **Corregir y adaptar la creación de cuenta.**
 - [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
 - [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
   interfaz por defecto.
@@ -44,3 +43,6 @@
   de compartir. Probado en el Pixel 8 Pro; la descarga colgada, solo con pruebas simuladas.
 - [x] **El inicio de sesión con Google siempre fallaba.** Uno de sus pasos se abría en el navegador
   y daba un error 400; ahora se queda en la app. Confirmado en el Pixel 8 Pro.
+- [x] **No se podía crear una cuenta.** No se abrían las listas desplegables, como el mes de
+  nacimiento, y con uBlock Origin el último botón no dejaba de girar. Confirmado con un registro
+  completo en el Pixel 8 Pro.

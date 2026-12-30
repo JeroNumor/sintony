@@ -217,6 +217,7 @@ class SettingsActivity : ComponentActivity() {
             session.close()
             return
         }
+        session.promptDelegate = PagePrompts(this)
         val view = GeckoView(this).apply { setSession(session) }
         val container = FrameLayout(this).apply {
             addView(view)
