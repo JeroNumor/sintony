@@ -1,0 +1,1173 @@
+/*
+ * Barra superior, biblioteca, búsqueda, páginas de contenido y cuenta. Todo depende de html.sintony.
+ * --sin-gutter es el margen lateral de las páginas; --sin-top, el alto de la barra superior.
+ */
+html.sintony {
+  --sin-gutter: 16px;
+  --sin-top: 64px;
+}
+
+/* ---------- Barra superior: búsqueda, novedades y cuenta ---------- */
+
+/* La web la monta 8 px sobre el borde de la rejilla, que aquí no tiene margen. */
+html.sintony #global-nav-bar {
+  box-sizing: border-box !important;
+  gap: 4px !important;
+  height: var(--sin-top) !important;
+  margin: 0 !important;
+  padding: 0 8px 0 12px !important;
+}
+
+html.sintony #global-nav-bar > div:not(:has([data-testid="search-input"], button)),
+html.sintony #global-nav-bar [data-testid="home-button"],
+html.sintony #global-nav-bar [data-testid="friend-activity-button"],
+html.sintony #global-nav-bar div:has(> div > [data-testid="whats-new-feed-button"]) > a {
+  display: none !important;
+}
+
+/* Con más ancho, la web la centra sobre el resto y le da un mínimo. */
+html.sintony #global-nav-bar > div:has([data-testid="search-input"]) {
+  flex: 1 1 0 !important;
+  inset: auto !important;
+  min-width: 0 !important;
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+}
+
+html.sintony #global-nav-bar > div:not(:has([data-testid="search-input"])) {
+  flex: none !important;
+  order: 2;
+}
+
+html.sintony #global-nav-bar div:has(> div > form[role="search"]),
+html.sintony #global-nav-bar div:has(> form[role="search"]),
+html.sintony #global-nav-bar form[role="search"] {
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+html.sintony #global-nav-bar [data-testid="search-input"] {
+  background: #242424 !important;
+  /* Plegada, la web deja transparentes la ayuda y también lo ya buscado. */
+  color: #fff !important;
+  font-size: 1rem !important;
+  height: 44px !important;
+  padding: 0 44px !important;
+  text-overflow: ellipsis !important;
+}
+
+html.sintony #global-nav-bar [data-testid="search-input"]:placeholder-shown {
+  padding-inline-end: 16px !important;
+}
+
+html.sintony #global-nav-bar [data-testid="search-input"]::placeholder {
+  color: #b3b3b3 !important;
+  opacity: 1 !important;
+}
+
+/* Copia de la ayuda con atajos de teclado, y «Explorar», que ya está en la pestaña Buscar. */
+html.sintony #global-nav-bar div:has(> [data-testid="search-input"]) > div[aria-hidden="true"],
+html.sintony #global-nav-bar div:has(> [data-testid="browse-button"]) {
+  display: none !important;
+}
+
+html.sintony #global-nav-bar form[role="search"] > div:has(> button) {
+  height: 44px !important;
+  opacity: 1 !important;
+  top: 0 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+html.sintony #global-nav-bar form[role="search"] > div > button {
+  align-items: center !important;
+  height: 44px !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  width: 44px !important;
+}
+
+html.sintony #global-nav-bar div:has(> [data-testid="whats-new-feed-button"]) {
+  padding: 0 !important;
+}
+
+html.sintony #global-nav-bar [data-testid="whats-new-feed-button"] {
+  align-items: center !important;
+  height: 44px !important;
+  justify-content: center !important;
+  width: 44px !important;
+}
+
+html.sintony #global-nav-bar [data-testid="whats-new-feed-button"] svg {
+  height: 20px !important;
+  width: 20px !important;
+}
+
+/* Mientras se busca hace falta el ancho para escribir. */
+html.sintony #global-nav-bar:has([data-testid="search-input"][aria-expanded="true"]) div:has(> [data-testid="whats-new-feed-button"]) {
+  display: none !important;
+}
+
+/* Sugerencias y búsquedas recientes, a todo el ancho y por encima del teclado. */
+html.sintony #search-dropdown {
+  inset: calc(var(--sin-top) - 4px) 8px auto calc(var(--sin-side, 0px) + 8px) !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  position: fixed !important;
+  width: auto !important;
+}
+
+html.sintony #search-dropdown > [data-overlayscrollbars="host"] {
+  margin: 0 !important;
+  /* --sin-visible la pone pages.js: es el alto que deja libre el teclado. */
+  max-height: calc(var(--sin-visible, 60dvh) - var(--sin-top) - 8px) !important;
+}
+
+/* Explica cómo moverse con el teclado. */
+html.sintony #search-dropdown div:has(> div > div > :is(kbd, [data-encore-id="text"]))[aria-label]:first-child:has(+ [role]) {
+  display: none !important;
+}
+
+/* Sin sesión: solo cabe el botón de entrar; el registro ya se ofrece en la barra inferior. */
+html.sintony #global-nav-bar a[href$="/download"],
+html.sintony #global-nav-bar [data-testid="signup-button"] {
+  display: none !important;
+}
+
+html.sintony #global-nav-bar [data-testid="login-button"] {
+  flex-shrink: 0 !important;
+  min-height: 44px !important;
+  white-space: nowrap !important;
+}
+
+/* ---------- Biblioteca ---------- */
+
+/* A pantalla completa. Siempre conserva su tamaño para que la lista cargue. */
+html.sintony #Desktop_LeftSidebar_Id {
+  background: var(--sin-ink) !important;
+  box-sizing: border-box !important;
+  inset: 0 0 var(--sin-bar) var(--sin-side, 0px) !important;
+  max-width: none !important;
+  pointer-events: none !important;
+  position: fixed !important;
+  visibility: hidden !important;
+  width: auto !important;
+  z-index: 20 !important;
+}
+
+/* Su barra de desplazamiento se declara visible por su cuenta: hay que ocultarla aparte. */
+html.sintony:not(.sintony-library) #Desktop_LeftSidebar_Id * {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+html.sintony.sintony-library #Desktop_LeftSidebar_Id {
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+
+html.sintony #Desktop_LeftSidebar_Id > nav {
+  min-width: 0 !important;
+  padding-top: 0 !important;
+  width: 100% !important;
+}
+
+html.sintony #Desktop_LeftSidebar_Id header {
+  padding: 8px 8px 0 16px !important;
+
+  /* El título es el botón de plegarla, y al lado está el de ampliarla: aquí siempre va completa. */
+  & button:has(h1),
+  & div:has(> button h1) {
+    padding: 0 !important;
+    pointer-events: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  & button:has(h1) > span {
+    display: none !important;
+  }
+
+  & button:has(h1) {
+    inset: auto !important;
+    margin: 0 !important;
+  }
+
+  & button > h1 {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  & > div > div:last-child > button[data-encore-id="buttonTertiary"]:last-child {
+    display: none !important;
+  }
+
+  /* Crear; y con una carpeta abierta, volver, su nombre y sus opciones. */
+  & div:has(> button h2) {
+    transform: none !important;
+  }
+
+  & button:not(:has(h1)) {
+    transform: none !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+html.sintony #Desktop_LeftSidebar_Id [data-testid="expand-button"],
+html.sintony #Desktop_LeftSidebar_Id div:has(> [role="searchbox"]) > div,
+html.sintony #Desktop_LeftSidebar_Id div:has(> [role="searchbox"]) {
+  min-height: 44px !important;
+}
+
+html.sintony #Desktop_LeftSidebar_Id [data-testid="expand-button"] {
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+}
+
+html.sintony #Desktop_LeftSidebar_Id [role="search"] {
+  min-width: 44px !important;
+}
+
+html.sintony #Desktop_LeftSidebar_Id [role="searchbox"] {
+  font-size: 1rem !important;
+  height: 44px !important;
+}
+
+/* Abierta, la búsqueda ocupa lo que deja libre el orden. */
+html.sintony #Desktop_LeftSidebar_Id [role="search"]:has([role="searchbox"]:not([aria-hidden="true"])) {
+  flex: 1 1 0 !important;
+  max-width: none !important;
+
+  & [role="searchbox"] {
+    max-width: none !important;
+    width: 100% !important;
+  }
+}
+
+html.sintony #Desktop_LeftSidebar_Id button[role="combobox"] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+
+/* ---------- Pulsables ---------- */
+
+/* Filtros y botones de texto miden 32 px: se amplía lo que atiende al dedo, no lo que se ve. */
+html.sintony :is(#main-view, #Desktop_LeftSidebar_Id) [data-encore-id="chip"],
+html.sintony #main-view :is(button, a):is([data-encore-id="buttonPrimary"], [data-encore-id="buttonSecondary"]):not([data-testid="play-button"]) {
+  position: relative !important;
+
+  &::after {
+    content: "";
+    inset: -8px -2px;
+    position: absolute;
+  }
+}
+
+/* Iconos sueltos: expandir, borrar, invitar, copiar. */
+html.sintony #main-view :is([data-testid="entity-header"], [data-entity-row], [data-testid="artist-page"], [data-testid="infinite-scroll-list"]) button[data-encore-id="buttonTertiary"]:not([data-testid], [aria-disabled]),
+html.sintony #main-view [data-testid="entity-header"] button[style*="20px"],
+html.sintony #Desktop_LeftSidebar_Id [data-encore-id="listRow"] button:not([data-testid]),
+html.sintony #Desktop_LeftSidebar_Id [role="search"] button:not([data-testid]) {
+  overflow: visible !important;
+  position: relative;
+
+  &::after {
+    content: "";
+    inset: calc((100% - 46px) / 2);
+    position: absolute;
+  }
+}
+
+/* ---------- Páginas ---------- */
+
+/* La barra de desplazamiento, fina y sin tapar lo que hay en el borde. */
+html.sintony .os-scrollbar-vertical {
+  --os-size: 4px;
+
+  pointer-events: none !important;
+  width: 4px !important;
+}
+
+/* Flechas de los carruseles: se deslizan con el dedo, y estas tapan los extremos. */
+html.sintony [data-testid="carousel-previous-button"],
+html.sintony [data-testid="carousel-next-button"] {
+  display: none !important;
+}
+
+html.sintony [data-testid="carousel-scroller"] {
+  overscroll-behavior-x: contain;
+}
+
+/* ---------- Cabeceras ---------- */
+
+html.sintony [data-testid="entity-header"] {
+  & [data-testid="entityTitle"],
+  & [data-testid="entityTitle"] > button > span {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* La web reduce la letra con estilos en línea y aun así corta el título. */
+  & [data-testid="entityTitle"] h1 {
+    -webkit-line-clamp: none !important;
+    display: block !important;
+    font-size: clamp(1.5rem, 7.2cqw, 2.25rem) !important;
+    letter-spacing: normal !important;
+    line-height: 1.15 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    text-wrap: balance !important;
+    white-space: normal !important;
+  }
+
+  & [data-testid="entityTitle"] > button {
+    max-width: 100% !important;
+    text-align: start !important;
+  }
+
+  & [data-testid="creator-link"],
+  & [data-testid="entityAuthor"] a {
+    padding-block: 12px;
+  }
+}
+
+/* Con portada, el texto es la tercera pieza: título completo, y el alto lo decide el contenido. */
+html.sintony [data-testid="entity-header"]:has(> div > :nth-child(3) [data-testid="entityTitle"]) {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  padding: 0 0 4px !important;
+
+  & > div:has([data-testid="entityTitle"]) {
+    align-items: end !important;
+    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 16px var(--sin-gutter) 0 !important;
+  }
+
+  /* Un separador invisible que imponía el alto. */
+  & > div:has([data-testid="entityTitle"]) > div:empty {
+    display: none !important;
+  }
+}
+
+@media (width < 400px) {
+  html.sintony [data-testid="entity-header"] {
+    /* Deja al título más de la mitad del ancho. */
+    & > div:has([data-testid="entityTitle"]) > :is(div, button):has(img, svg):not(:has([data-testid="entityTitle"])) {
+      height: 112px !important;
+      margin-inline-end: 12px !important;
+      width: 112px !important;
+    }
+
+    & [data-testid="playlist-image"] {
+      height: 100% !important;
+      width: 100% !important;
+    }
+
+    & [data-testid="entityTitle"] h1 {
+      font-size: 1.375rem !important;
+    }
+  }
+}
+
+/*
+ * Barra fija con el título: la web la enseña según el alto de sus cabeceras de escritorio, y aquí
+ * saldría siempre. pages.js pone la clase cuando los botones de la página ya no se ven.
+ */
+html.sintony:not(.sintony-scrolled) #main-view:has([data-testid="action-bar-row"]) [data-testid="topbar-content"],
+html.sintony:not(.sintony-scrolled) #main-view:has([data-testid="action-bar-row"]) [data-testid="topbar-content"] * {
+  visibility: hidden !important;
+}
+
+html.sintony.sintony-scrolled #main-view:has([data-testid="action-bar-row"]) [data-testid="topbar-content"] {
+  opacity: 1 !important;
+}
+
+/* ---------- Barra de acciones ---------- */
+
+html.sintony [data-testid="action-bar"] {
+  padding: 8px var(--sin-gutter) !important;
+}
+
+html.sintony [data-testid="action-bar-row"] {
+  column-gap: 0 !important;
+  flex-wrap: wrap !important;
+  row-gap: 4px !important;
+
+  & button:not([data-testid="play-button"], [data-encore-id="buttonSecondary"], [data-encore-id="buttonPrimary"], [role="combobox"]) {
+    align-items: center !important;
+    flex: 1 1 40px !important;
+    height: 48px !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    max-width: 48px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+  }
+
+  /* Su marco crece con el ancho del botón y se cortaría por abajo. */
+  & [data-testid="watch-feed-entity-button"] > div:first-of-type {
+    height: 48px !important;
+    margin-inline: auto !important;
+    width: 38px !important;
+  }
+
+  & [data-testid="watch-feed-entity-button"] > div:last-of-type {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  & div:has(> [data-testid="play-button"]) {
+    flex: none !important;
+    margin-inline-end: 8px !important;
+  }
+
+  & [data-encore-id="buttonSecondary"] {
+    margin-inline: 4px !important;
+  }
+
+  & [data-testid="action-bar-row-trailing"] > div {
+    margin-inline-start: auto !important;
+  }
+
+  & [role="combobox"] {
+    height: 48px !important;
+    justify-content: center !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+  }
+}
+
+/* Sin botón de reproducir, el primer icono se alinea con el margen. */
+html.sintony [data-testid="action-bar-row"]:not(:has([data-testid="play-button"], [data-encore-id="buttonSecondary"])) {
+  margin-inline-start: -12px !important;
+}
+
+/* En los móviles más estrechos no cabe el nombre de la vista: queda su icono. */
+@media (width < 400px) {
+  html.sintony [data-testid="action-bar"] {
+    padding-inline: 12px !important;
+  }
+
+  html.sintony [data-testid="action-bar-row"] div:has(> [data-testid="play-button"]) {
+    margin-inline-end: 0 !important;
+  }
+
+  html.sintony [data-testid="action-bar-row"] [data-sortbox-label] {
+    clip-path: inset(50%) !important;
+    position: absolute !important;
+    width: 1px !important;
+  }
+}
+
+/* ---------- Canciones ---------- */
+
+/*
+ * Las filas miden lo que la web calcula para dibujar solo las visibles: aquí cambian las columnas,
+ * nunca el alto. Las columnas salen de variables en línea de la propia lista.
+ */
+html.sintony #main-view [role="grid"]:has([data-testid="tracklist-row"]) {
+  --first-min-width: 0px !important;
+  --index-column-width: 0px !important;
+  --last-max-width: max-content !important;
+  --last-min-width: max-content !important;
+}
+
+html.sintony #main-view [data-testid="tracklist-row"] {
+  column-gap: 0 !important;
+  padding: 0 !important;
+
+  /*
+   * Con el dedo, la web pide tocar la fila y después un triángulo que apenas se ve. Ese mismo botón
+   * se extiende, transparente, por toda la fila: tocar una canción la pone.
+   */
+  & > [aria-colindex="1"],
+  & > [aria-colindex="1"] > div {
+    position: static !important;
+  }
+
+  & > [aria-colindex="1"] button {
+    height: 100% !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    position: absolute !important;
+    transform: none !important;
+    width: 100% !important;
+    z-index: 1 !important;
+  }
+
+  & > [aria-colindex="1"]:not(:has(img)) > div {
+    min-width: 0 !important;
+  }
+
+  /* El número: su columna mide cero. */
+  & > [aria-colindex="1"]:not(:has(img)) > div > span {
+    display: none !important;
+  }
+
+  & > [aria-colindex]:not([aria-colindex="1"], :last-child) {
+    padding-inline-end: 8px;
+  }
+
+  & > [aria-colindex]:last-child {
+    gap: 0 !important;
+    justify-content: flex-end !important;
+    pointer-events: none;
+    position: relative;
+    z-index: 2;
+
+    & > div {
+      font-variant-numeric: tabular-nums;
+      margin: 0 !important;
+      min-width: 0 !important;
+      width: auto !important;
+    }
+
+    & button {
+      pointer-events: auto;
+    }
+
+    & button:not([data-testid="add-to-playlist-button"]) {
+      align-items: center !important;
+      align-self: stretch !important;
+      display: flex !important;
+      height: auto !important;
+      justify-content: center !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      padding: 0 !important;
+      width: 44px !important;
+    }
+  }
+}
+
+/* Los iconos de los extremos se alinean con el margen de la página. */
+html.sintony #main-view [data-testid="tracklist-row"] > :last-child > [data-testid="more-button"] {
+  margin-inline-end: -12px !important;
+}
+
+/*
+ * Cabecera de las columnas: solo sirve para ordenar, y la web no siempre lo permite. Cuando sí,
+ * se muestran todas en una tira, también las que no caben en las filas.
+ */
+html.sintony #main-view [role="grid"] > [role="presentation"]:has([role="columnheader"]) {
+  display: none !important;
+}
+
+html.sintony #main-view [data-testid="playlist-page"] [role="grid"] > [role="presentation"]:has([role="columnheader"] button, [aria-sort="ascending"], [aria-sort="descending"]) {
+  display: block !important;
+  height: 44px !important;
+
+  & [role="presentation"],
+  & [role="row"] {
+    height: 44px !important;
+  }
+
+  & [role="row"] {
+    display: flex !important;
+    gap: 8px !important;
+    overflow: auto hidden !important;
+    padding: 0 !important;
+    scrollbar-width: none;
+  }
+
+  & [role="columnheader"] {
+    container-type: normal !important;
+    display: flex !important;
+    flex: none !important;
+    justify-content: center !important;
+    min-width: 44px !important;
+  }
+
+  & [role="columnheader"][aria-colindex="1"],
+  & [role="separator"] {
+    display: none !important;
+  }
+
+  & [role="columnheader"] [data-testid="column-header-context-menu"],
+  & [role="columnheader"] [data-testid="column-header-context-menu"] > div {
+    align-items: center !important;
+    display: flex !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+}
+
+/* Recomendadas: el botón ya tiene texto; se deja pequeño para que quepa el título. */
+html.sintony [data-testid="add-to-playlist-button"] {
+  flex: none !important;
+  margin: 0 !important;
+}
+
+/* ---------- Carruseles y cuadrículas ---------- */
+
+html.sintony [data-testid="home-page"] > div {
+  gap: 24px !important;
+  padding-inline: var(--sin-gutter) !important;
+
+  & > section {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Encabezado de cada sección. «Mostrar todos» es lo que se pulsa: el título se acorta antes. */
+html.sintony [data-testid="rich-title-row-shelf-header"] {
+  & a:not([data-testid="see-all-link"]) {
+    flex: none !important;
+    margin-inline-end: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Los carruseles sangran hasta el borde de la página con un margen de 40 px, que aquí es menor. */
+html.sintony [data-testid="home-page"] section[data-shelf="carousel"] > div:has(> [data-testid="carousel-scroller"]) {
+  --margin: calc(var(--sin-gutter) - 12px) !important;
+
+  margin-inline: calc(-1 * var(--sin-gutter)) !important;
+
+  & [role="grid"][data-layout="stack"] {
+    padding-inline-start: calc(var(--sin-gutter) - 12px) !important;
+  }
+
+  & [data-carousel-gridlist-item]:last-of-type {
+    margin-inline-end: calc(var(--sin-gutter) - 12px) !important;
+  }
+}
+
+/* Tarjetas: dos columnas en vertical; la web solo pone dos a partir de 400 px. */
+html.sintony #main-view [data-testid="grid-container"]:has(> [data-encore-id="card"], > [role="listitem"], [data-testid^="search-category-card"], [data-testid="video-card-image"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* El resto de cuadrículas son tarjetas grandes o secciones: una columna. */
+html.sintony #main-view [data-testid="grid-container"]:not(:has(> [data-encore-id="card"], > [role="listitem"], [data-testid^="search-category-card"], [data-testid="video-card-image"])) {
+  column-gap: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+
+  & > div {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Filtros de Inicio: sangran como los carruseles. */
+html.sintony #main-view div:has(> div > [data-testid="carousel-scroller"][role="list"]) {
+  padding-inline: var(--sin-gutter) !important;
+}
+
+html.sintony #main-view div:has(> [data-testid="carousel-scroller"][role="list"]) {
+  flex: 1 1 100% !important;
+  margin-inline: calc(-1 * var(--sin-gutter)) !important;
+  min-width: calc(100% + 2 * var(--sin-gutter)) !important;
+
+  & > [data-testid="carousel-scroller"] > div {
+    padding-inline: var(--sin-gutter) !important;
+  }
+}
+
+/* Consejos de «Cómo empezar»: no se deslizan con el dedo, así que conservan sus flechas. */
+html.sintony [data-shelf-collapsable] [data-testid="rich-title-row-shelf-header"] button {
+  height: 44px !important;
+  justify-content: center !important;
+  width: 44px !important;
+}
+
+/* Tarjetas de Explorar: la imagen dejaba tan poco sitio que partía las palabras. */
+html.sintony #searchPage [role="listitem"] a > div > span {
+  font-size: 1rem !important;
+  hyphens: auto;
+  line-height: 1.3 !important;
+  overflow-wrap: normal !important;
+  padding: 12px 30% 0 12px !important;
+  width: 100% !important;
+}
+
+@media (width < 400px) {
+  html.sintony #searchPage [role="listitem"] a > div > span {
+    font-size: 0.8125rem !important;
+    line-height: 1.25 !important;
+  }
+
+  html.sintony #searchPage [role="listitem"] a img {
+    height: 64px !important;
+    width: 64px !important;
+  }
+}
+
+/* ---------- Episodios, resultados y recientes ---------- */
+
+/* La web enseña descargar, copiar y más opciones solo al pasar el ratón. */
+html.sintony #main-view [data-encore-id="listRow"] div:has(> [data-testid="more-button"]) {
+  gap: 0 !important;
+}
+
+html.sintony #main-view [data-encore-id="listRow"]:not(:has([data-testid="context-menu-button"])) :is([data-testid="more-button"], button:has(~ [data-testid="more-button"]), [data-testid="more-button"] ~ button) {
+  align-items: center !important;
+  display: flex !important;
+  height: 44px !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  width: 44px !important;
+}
+
+/* El primer icono, alineado con el texto que tiene encima. */
+html.sintony #main-view [data-encore-id="listRow"] div:has(> button + [data-testid="more-button"]) > button:first-child {
+  margin-inline-start: -14px !important;
+}
+
+html.sintony #main-view [data-encore-id="listRow"] [data-testid="play-button"][data-encore-id="buttonPrimary"]::after {
+  content: "";
+  inset: -8px;
+  position: absolute;
+}
+
+/* Resultados: el título aprovecha los márgenes de la fila. */
+html.sintony #searchPage [role="row"] > [data-encore-id="listRow"]:has([data-testid="trailing"]):not(:has([data-testid="context-menu-button"])) {
+  --box-padding-inline-end: 0px !important;
+  --box-padding-inline-start: 0px !important;
+
+  column-gap: 12px !important;
+  padding-inline: 0 !important;
+
+  & [data-testid="trailing"] {
+    margin-inline-end: -14px !important;
+  }
+
+  & [data-testid="trailing"] > div {
+    gap: 0 !important;
+  }
+}
+
+/* En cada resultado, la etiqueta repite lo que ya dice el subtítulo. */
+html.sintony #main-view [data-testid="trailing"] div:has(> [data-encore-id="tag"]) {
+  display: none !important;
+}
+
+/* «Terminado» se partía en dos líneas dentro de una fila de alto fijo. */
+html.sintony #main-view [data-encore-id="listRowDetails"] p[data-encore-id="text"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Discografía ---------- */
+
+html.sintony [data-testid="artist-page"] div:has(> a[href]):has(> div > button):has(> button[role="combobox"]),
+html.sintony [data-testid="artist-page"] div:has(> [role="combobox"] ~ [role="combobox"]) {
+  gap: 4px !important;
+
+  & > button {
+    min-height: 44px !important;
+  }
+}
+
+/* Encabezado de cada disco. */
+html.sintony [data-testid="artist-page"] div:has(> div > img):has([data-testid="more-button"]):has(+ div [data-testid="track-list"]) {
+  padding: 0 0 12px !important;
+
+  & > div:first-child,
+  & > div:first-child > img {
+    flex: none !important;
+    height: 112px !important;
+    width: 112px !important;
+  }
+
+  & > div:last-child {
+    flex: 1 1 0 !important;
+    margin-inline-start: 12px !important;
+    min-width: 0 !important;
+  }
+
+  & div:has(> [data-testid="more-button"]) {
+    align-items: center !important;
+    display: flex !important;
+    gap: 0 !important;
+  }
+
+  & div:has(> [data-testid="more-button"]) > button {
+    align-items: center !important;
+    flex: 0 1 44px !important;
+    height: 44px !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+html.sintony [data-testid="artist-page"] div:has(> div [data-testid="track-list"]):has(> div > img) {
+  padding-bottom: 32px !important;
+}
+
+/* ---------- Ajustes de Spotify ---------- */
+
+html.sintony [data-testid="settings-page"] {
+  padding: 24px var(--sin-gutter) !important;
+
+  & [data-settings-row] {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    min-height: 48px;
+  }
+
+  /* Los desplegables no caben junto a su nombre. */
+  & [data-settings-row]:has(select) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 8px !important;
+
+    & span:has(> select),
+    & div:has(> span > select) {
+      justify-content: stretch !important;
+      width: 100% !important;
+    }
+  }
+
+  & select {
+    font-size: 1rem !important;
+    height: 44px !important;
+    width: 100% !important;
+  }
+
+  & label:has(> input[type="checkbox"])::after {
+    content: "";
+    inset: -10px -4px;
+    position: absolute;
+  }
+
+  & [data-testid="expand-button"] {
+    align-items: center !important;
+    height: 44px !important;
+    justify-content: center !important;
+    width: 44px !important;
+  }
+
+  & [role="searchbox"] {
+    font-size: 1rem !important;
+  }
+}
+
+/* ---------- Avisos, textos y pie ---------- */
+
+/* Cerrar un aviso: la web lo encogía hasta 7 px. */
+html.sintony #main-view [data-encore-id="box"] > button[data-encore-id="buttonTertiary"] {
+  flex: none !important;
+  height: 44px !important;
+  justify-content: center !important;
+  margin: -8px -8px -8px 0 !important;
+  width: 44px !important;
+}
+
+html.sintony #main-view [data-encore-id="box"] > span a {
+  padding-block: 12px;
+}
+
+/* «Mostrar más» y similares. */
+html.sintony #main-view div[data-encore-id="text"] > button[aria-expanded] {
+  padding: 11px 0 !important;
+}
+
+html.sintony #main-view a[data-testid="see-all-link"],
+html.sintony #main-view [data-encore-id="listRowSubtitle"] a {
+  padding-block: 4px;
+}
+
+/* El pie completo eran dos pantallas en una columna. */
+html.sintony [data-testid="footer-div"] {
+  padding: 0 var(--sin-gutter) 24px !important;
+
+  & > div > div:first-child {
+    margin-top: 0 !important;
+  }
+
+  & > div > div:first-child > div:first-child {
+    display: grid !important;
+    gap: 0 16px !important;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+
+    & > div {
+      margin: 0 0 16px !important;
+      width: auto !important;
+    }
+  }
+
+  & ul a {
+    align-items: center !important;
+    display: flex !important;
+    min-height: 44px !important;
+  }
+
+  & a[data-encore-id="buttonTertiary"] {
+    height: 44px !important;
+    justify-content: center !important;
+    width: 44px !important;
+  }
+}
+
+/* Buscador de una lista vacía: a todo el ancho, con su botón de cerrar pulsable. */
+html.sintony [data-testid="playlist-page"] section:has(> div > [role="search"]) {
+  & > div:has(> [role="search"]) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+
+  & [role="search"],
+  & [role="searchbox"] {
+    box-sizing: border-box !important;
+    font-size: 1rem !important;
+    max-width: none !important;
+    min-height: 44px !important;
+    width: 100% !important;
+  }
+
+  & > button {
+    align-self: start !important;
+    height: 44px !important;
+    justify-items: center;
+    margin: -8px -10px 0 0 !important;
+    min-width: 44px !important;
+  }
+}
+
+/* En los resultados, los carruseles empezaban 12 px más adentro que lo demás. */
+html.sintony #searchPage section[data-shelf="carousel"] > div:has(> [data-testid="carousel-scroller"]) {
+  margin-inline: -12px !important;
+}
+
+/* La tira de filtros se queda fija y sin fondo: los discos pasaban por debajo a la vista. */
+html.sintony [data-testid="artist-page"] > div:has(> [role="combobox"] ~ [role="combobox"]) {
+  background: #121212 !important;
+  box-shadow: 0 -32px 0 #121212, 0 -64px 0 #121212 !important;
+  z-index: 2 !important;
+}
+
+/* Volver, dentro de una carpeta. */
+html.sintony #Desktop_LeftSidebar_Id header button:has(+ div > button h2) {
+  margin-inline-start: -14px !important;
+}
+
+/* Selección del artista: la web le da un ancho fijo de 343 px. */
+html.sintony #main-view div:has(> [data-testid="artist-pick-with-background-container"]),
+html.sintony #main-view [data-testid="artist-pick-with-background-container"],
+html.sintony #main-view [data-testid="artist-pick-with-background-container"] > img {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html.sintony #main-view div:has(> div > [data-testid="artist-pick-with-background-container"]) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* En los móviles más estrechos la duración le quita al título el sitio que necesita. */
+@media (width < 350px) {
+  html.sintony #main-view [data-testid="tracklist-row"] > :last-child > div:not(:has(button)) {
+    display: none !important;
+  }
+}
+
+/* ---------- Sin sesión ---------- */
+
+/* Premium, Asistencia, Descargar e Instalar dejaban «Iniciar sesión» fuera de la pantalla. */
+html.sintony #global-nav-bar div:has(> div > [data-testid="login-button"]) > :not(:has([data-testid="login-button"])) {
+  display: none !important;
+}
+
+html.sintony #global-nav-bar div:has(> div > [data-testid="login-button"]),
+html.sintony #global-nav-bar div:has(> [data-testid="login-button"]) {
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ---------- Descubrir ---------- */
+
+/*
+ * Vista previa de álbumes, listas y artistas. La web la dibuja en una ventana de escritorio de tres
+ * columnas; aquí ocupa la pantalla, con el título arriba, las portadas en medio y los datos debajo.
+ */
+html.sintony div:has(> [data-testid="watch-feed-view"]) {
+  height: auto !important;
+  width: auto !important;
+  inset: 0 0 var(--sin-bar) var(--sin-side, 0px) !important;
+  padding: 0 !important;
+  position: fixed !important;
+  z-index: 23 !important;
+}
+
+html.sintony [data-testid="watch-feed-view"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  height: 100% !important;
+  max-height: none !important;
+  max-width: none !important;
+  width: 100% !important;
+
+  & > div:has([data-testid="watch-feed-title"]) {
+    display: grid !important;
+    gap: 0 !important;
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) 64px;
+    height: 100% !important;
+  }
+
+  & div:has(> div > [data-testid="watch-feed-title"]) {
+    display: contents !important;
+
+    & > * {
+      grid-column: 1;
+      min-width: 0 !important;
+      padding-inline: 16px 0 !important;
+    }
+
+    & > :nth-child(1) {
+      grid-row: 1;
+      padding-top: 18px !important;
+    }
+
+    & > :nth-child(2) {
+      grid-row: 3;
+    }
+
+    & > :nth-child(3) {
+      grid-row: 4;
+      padding-block: 8px 16px !important;
+    }
+  }
+
+  /* Portadas. */
+  & div:has(> div > [data-testid="watch-feed-title"]) + div {
+    grid-area: 2 / 1;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: relative !important;
+    width: auto !important;
+  }
+
+  /* Botones: arriba silenciar y cerrar; después, los de la canción y el paso a la siguiente. */
+  & div:has(> div > [data-testid="watch-feed-close-button"]) {
+    align-items: center !important;
+    box-sizing: border-box !important;
+    grid-area: 1 / -2 / -1 / -1;
+    min-width: 0 !important;
+    padding: 8px 0 16px !important;
+    width: 64px !important;
+  }
+
+  & div:has(> div > [data-testid="watch-feed-close-button"]) > div {
+    align-items: center !important;
+    align-self: center !important;
+    padding-inline: 0 !important;
+    width: 64px !important;
+  }
+
+  & div:has(> [data-testid="watch-feed-close-button"]) {
+    align-items: center !important;
+    flex-direction: column-reverse !important;
+    gap: 0 !important;
+    justify-content: flex-end !important;
+  }
+
+  & div:has(> div > [data-testid="watch-feed-close-button"]) button {
+    align-items: center !important;
+    flex: none !important;
+    height: 44px !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    min-width: 44px !important;
+    padding: 0 !important;
+  }
+
+  /* Al abrir, «Siguiente» lleva texto y no cabe en la columna: queda su flecha. */
+  & div:has(> div > [data-testid="watch-feed-close-button"]) [data-testid="watch-feed-next-button"] {
+    font-size: 0 !important;
+    gap: 0 !important;
+    max-width: 44px !important;
+    overflow: hidden !important;
+
+    & * {
+      font-size: 0 !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+
+  /* El dibujo animado que acompaña a «Silenciar» no cabe. */
+  & div:has(> div > [data-testid="watch-feed-close-button"]) button > img {
+    display: none !important;
+  }
+}
+
+/* ---------- Retoques ---------- */
+
+/* La web recoloca estos datos si mide la cabecera mientras el reproductor la tapa. */
+html.sintony [data-testid="entity-header"] span:has([data-testid="entityTitle"]) ~ div > div {
+  position: static !important;
+}
+
+html.sintony [data-testid="entity-header"] span:has([data-testid="entityTitle"]) ~ div span {
+  white-space: pre-wrap !important;
+}
+
+html.sintony [data-testid="entity-header"] span:has([data-testid="entityTitle"]) ~ div > div:not(:has(a, img, button)) {
+  display: block !important;
+}
+
+/* Invitar, de 20 px, está repetido con buen tamaño en la barra de acciones. */
+html.sintony [data-testid="entity-header"] span:has([data-testid="entityTitle"]) ~ div div:has(> button[style*="width: 20px"]) {
+  display: none !important;
+}
+
+html.sintony #main-view [data-testid="topbar-content"] > :not(:has([data-testid="play-button"])) {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Por debajo de 400 px la web solo enseña una tarjeta por fila, y aquí caben dos. */
+@media (width < 400px) {
+  html.sintony #main-view [data-testid="grid-container"][style*="--row-count: 1"] {
+    & > [data-encore-id="card"]:nth-child(2) {
+      display: flex !important;
+    }
+
+    & > :not([data-encore-id="card"], [role="listitem"]):nth-child(2):has(> [data-encore-id="card"], [data-testid="video-card-image"]) {
+      display: contents !important;
+    }
+  }
+}
+
+/* Botones de texto demasiado bajos para el dedo: se amplía la zona que responde. */
+html.sintony #main-view :is([data-testid="comment-replies-toggle-button"], button:has(> [data-encore-id="text"][aria-label]:only-child)),
+html.sintony #main-view [data-testid="play-button"][data-encore-id="buttonPrimary"] {
+  position: relative !important;
+
+  &::after {
+    content: "";
+    inset: -10px;
+    position: absolute;
+  }
+}
+
+html.sintony #main-view select {
+  padding-inline-end: 40px !important;
+  text-overflow: ellipsis !important;
+}

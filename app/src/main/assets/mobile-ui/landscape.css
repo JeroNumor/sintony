@@ -1,0 +1,168 @@
+/*
+ * Móvil en horizontal. Va el último: corrige lo que declaran los demás.
+ * No basta con la orientación: si el teclado encogiera la página de un móvil en vertical, quedaría
+ * más ancha que alta. En vertical nunca se llega a 520 px, y en horizontal siempre se pasa.
+ */
+@media (orientation: landscape) and (min-width: 520px) {
+  html.sintony {
+    --sin-bar: 0px;
+    --sin-side: calc(64px + env(safe-area-inset-left));
+    --sin-top: 52px;
+  }
+
+  /* La web exige 600 px de alto. */
+  html.sintony body {
+    min-height: 0 !important;
+  }
+
+  html.sintony [data-testid="root"] > div {
+    padding: 0 0 0 var(--sin-side) !important;
+  }
+
+  html.sintony #sintony-bar {
+    border-right: 1px solid var(--sin-line);
+    border-top: 0;
+    bottom: 0;
+    flex-direction: column;
+    height: auto;
+    padding-left: env(safe-area-inset-left);
+    right: auto;
+    top: 0;
+    width: 64px;
+  }
+
+  #sintony-bar button {
+    font-size: 10px;
+    min-height: 0;
+  }
+
+  /* La marca de la pestaña activa pasa al borde. */
+  #sintony-bar button[aria-current]::before {
+    border-radius: 0 2px 2px 0;
+    height: 2px;
+    left: 0;
+    top: 50%;
+    width: 5px;
+  }
+
+  html.sintony #main-view [data-testid="grid-container"]:has(> [data-encore-id="card"], > [role="listitem"], [data-testid^="search-category-card"]) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+  }
+
+  /* Que con la cabecera quepa también la barra de acciones. */
+  html.sintony [data-testid="entity-header"] {
+    & > div:has([data-testid="entityTitle"]) > :is(div, button):has(img, svg):not(:has([data-testid="entityTitle"])) {
+      height: min(26dvh, 104px) !important;
+      width: min(26dvh, 104px) !important;
+    }
+
+    & > div:has([data-testid="entityTitle"]) {
+      padding-top: 12px !important;
+    }
+
+    & [data-testid="playlist-image"] {
+      height: 100% !important;
+      width: 100% !important;
+    }
+
+    & [data-testid="entityTitle"] h1 {
+      font-size: 1.625rem !important;
+    }
+  }
+
+  /* Artista: la imagen de fondo tiene su propio alto, así que el texto se ajusta a ella. */
+  html.sintony [data-testid="entity-header"]:has([data-testid="adaptiveEntityTitle"]) {
+    padding-bottom: 8px !important;
+
+    & div:has([data-testid="adaptiveEntityTitle"]) {
+      height: auto !important;
+      min-height: 0 !important;
+    }
+
+    & > div:has([data-testid="adaptiveEntityTitle"]) {
+      align-self: end !important;
+    }
+
+    & [data-testid="adaptiveEntityTitle"] ~ span {
+      line-height: 1.2 !important;
+      margin-top: 0 !important;
+    }
+  }
+
+  html.sintony [data-testid="action-bar"] {
+    padding-block: 4px !important;
+  }
+
+  html.sintony [data-testid="adaptiveEntityTitle"] > span {
+    font-size: 1.875rem !important;
+    line-height: 1.1 !important;
+  }
+
+  html.sintony #Desktop_LeftSidebar_Id header {
+    padding-top: 4px !important;
+  }
+
+  /* Listas con imagen de fondo: el alto lo fija la web y el texto no cabía. */
+  html.sintony [data-testid="entity-header"]:not(:has(> div > :nth-child(3))):has([data-testid="entityTitle"]) {
+    padding-bottom: 8px !important;
+
+    & > div:has([data-testid="entityTitle"]) {
+      padding-top: 0 !important;
+    }
+
+    & [data-testid="entityTitle"] h1 {
+      font-size: 1.375rem !important;
+    }
+
+    & div:has(> span > [data-testid="entityTitle"]) > * {
+      margin-top: 0 !important;
+    }
+  }
+
+  /* Página no encontrada: la web la sube 64 px y el icono quedaba bajo la barra. */
+  html.sintony #main-view main > div:first-child:has(> p):not(:has(section, a[href*="/"])) {
+    margin-top: 0 !important;
+    min-height: 0 !important;
+  }
+
+  /* Categorías: un color y un nombre no merecen la pantalla entera. */
+  html.sintony [data-testid="entity-header"]:not(:has(> div > :nth-child(3), a, button)):has([data-testid="entityTitle"]) {
+    height: 88px !important;
+    min-height: 0 !important;
+  }
+
+  /* Descubrir: portadas a la izquierda y datos a la derecha. */
+  html.sintony div:has(> [data-testid="watch-feed-view"]) {
+    inset: 0 !important;
+  }
+
+  html.sintony [data-testid="watch-feed-view"] {
+    & > div:has([data-testid="watch-feed-title"]) {
+      grid-template: auto minmax(0, 1fr) auto / 36% minmax(0, 1fr) 64px;
+    }
+
+    & div:has(> div > [data-testid="watch-feed-title"]) + div {
+      grid-area: 1 / 1 / -1 / 2;
+    }
+
+    & div:has(> div > [data-testid="watch-feed-title"]) {
+      & > * {
+        grid-column: 2;
+      }
+
+      & > :nth-child(2) {
+        align-self: center;
+        grid-row: 2;
+      }
+
+      & > :nth-child(3) {
+        grid-row: 3;
+      }
+    }
+
+    /* Con tan poco alto, los siete botones no caben a 44 px. */
+    & div:has(> div > [data-testid="watch-feed-close-button"]) button {
+      height: min(44px, 13dvh) !important;
+    }
+  }
+}

@@ -1,0 +1,401 @@
+/* Menús, submenús, ventanas y avisos. Todo depende de html.sintony. */
+
+/* Fondo oscuro de los menús; lo crea menus.js. Tapa la página para que el toque no le llegue. */
+#sintony-scrim {
+  display: none;
+}
+
+html.sintony #sintony-scrim:not([hidden]) {
+  background: rgb(0 0 0 / 60%);
+  display: block;
+  inset: 0;
+  position: fixed;
+  touch-action: none;
+  z-index: 9998;
+}
+
+/* El menú ya se ha cerrado, pero el mismo toque aún puede traer un clic. */
+html.sintony #sintony-scrim.sintony-leaving {
+  background: none;
+}
+
+/*
+ * Menú como hoja desde abajo. La web lo coloca con estilos en línea, de ahí los !important.
+ * El menú y sus submenús comparten la misma celda: el último tapa a los demás.
+ * --sin-kb es lo que ocupa el teclado, que no encoge la página.
+ */
+html.sintony > body > [data-tippy-root]:has(> #context-menu [role="menu"]) {
+  display: grid !important;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important;
+  inset: auto 0 var(--sin-kb, 0px) var(--sin-side, 0px) !important;
+  margin: 0 auto !important;
+  max-height: min(85dvh, calc(100dvh - var(--sin-kb, 0px) - 8px)) !important;
+  max-width: 560px !important;
+  position: fixed !important;
+  transform: none !important;
+  width: auto !important;
+  z-index: 9999 !important;
+}
+
+html.sintony [data-tippy-root] > #context-menu {
+  animation: sintony-sheet 160ms ease-out;
+  grid-area: 1 / 1 !important;
+}
+
+/* Algunos menús llevan un contenedor intermedio. */
+html.sintony [data-tippy-root] > #context-menu,
+html.sintony [data-tippy-root] > #context-menu > div:not([role="menu"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+html.sintony [data-tippy-root] [role="menu"] {
+  --context-menu-submenu-item-height: 48px;
+  --menu-item-height: 48px;
+
+  border-radius: 16px 16px 0 0 !important;
+  box-sizing: border-box !important;
+  filter: none !important;
+  flex: 1 1 auto !important;
+  max-height: none !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  padding: 8px !important;
+  width: 100% !important;
+}
+
+html.sintony [data-tippy-root] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+  flex-shrink: 0 !important;
+  min-height: 48px !important;
+}
+
+html.sintony [data-tippy-root] [data-row-size="small"] > div > span[data-encore-id="text"] {
+  font-size: 1rem !important;
+}
+
+/* Atajos de teclado. Los iconos también son aria-hidden, pero no son div. */
+html.sintony [data-tippy-root] [aria-keyshortcuts] div[aria-hidden="true"] {
+  display: none !important;
+}
+
+/* «Abrir en la aplicación de ordenador»: se reconoce por el logotipo. Se va con su separador. */
+html.sintony [data-tippy-root] [role="menuitem"]:has(path[d^="M8.319.006A8.003"]),
+html.sintony [data-tippy-root] [role="separator"]:has(+ [role="menuitem"] path[d^="M8.319.006A8.003"]) {
+  display: none !important;
+}
+
+/* Vistas de la biblioteca: cuatro iconos en fila. */
+html.sintony [data-tippy-root] #sort-and-view-picker [role="group"] > * {
+  flex: 1 1 0 !important;
+  min-width: 48px !important;
+}
+
+/* Submenús: ocupan la hoja entera, por encima del menú del que salen. */
+html.sintony [data-tippy-root] [data-encore-id="popover"][data-trigger="ContextMenuSubmenu"] {
+  border-radius: 16px 16px 0 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-area: 1 / 1 !important;
+  inset: auto !important;
+  margin: 0 !important;
+  max-height: none !important;
+  max-inline-size: none !important;
+  min-height: 0 !important;
+  min-inline-size: 0 !important;
+  overflow: hidden !important;
+  padding: 56px 8px 0 !important;
+  position: relative !important;
+  translate: none !important;
+  width: auto !important;
+}
+
+/* Un submenú dentro de otro. */
+html.sintony [data-tippy-root] [data-encore-id="popover"] [data-encore-id="popover"][data-trigger="ContextMenuSubmenu"] {
+  inset: 0 !important;
+  position: absolute !important;
+}
+
+html.sintony [data-tippy-root] [data-encore-id="popover"] [role="menu"] {
+  border-radius: 0 !important;
+  padding: 0 0 8px !important;
+}
+
+html.sintony [data-tippy-root] [data-context-menu-submenu-header] > div {
+  flex: none !important;
+  padding: 0 4px 8px !important;
+}
+
+html.sintony [data-tippy-root] [data-context-menu-submenu-header] input {
+  font-size: 1rem !important;
+  height: 44px !important;
+}
+
+/* Fila propia para volver, encima del submenú; la añade menus.js. */
+html.sintony #sintony-menu-back {
+  align-items: center;
+  align-self: start;
+  background: none;
+  border: 0;
+  color: #fff;
+  display: flex;
+  font: 700 1rem/1.2 system-ui, sans-serif;
+  gap: 12px;
+  grid-area: 1 / 1;
+  height: 48px;
+  margin: 4px 8px;
+  min-width: 0;
+  padding: 0 12px;
+  text-align: start;
+  touch-action: manipulation;
+  z-index: 100001;
+}
+
+#sintony-menu-back svg {
+  fill: none;
+  flex: none;
+  height: 24px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 24px;
+}
+
+[dir="rtl"] #sintony-menu-back svg {
+  transform: scaleX(-1);
+}
+
+#sintony-menu-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#sintony-menu-back:focus-visible {
+  outline: 2px solid var(--sin-accent);
+  outline-offset: -4px;
+}
+
+@keyframes sintony-sheet {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* Ventanas de react-modal: editar lista, confirmaciones. */
+html.sintony .ReactModalPortal > div {
+  box-sizing: border-box !important;
+  inset: 0 !important;
+  padding: 12px 16px calc(12px + var(--sin-kb, 0px)) !important;
+  position: fixed !important;
+  z-index: 9000 !important;
+}
+
+html.sintony .ReactModalPortal [role="dialog"] {
+  max-height: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scroll-padding-bottom: 72px !important;
+}
+
+html.sintony .ReactModalPortal [role="dialog"] > div {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+}
+
+/* Ventanas <dialog>: créditos, insertar, cambiar nombre. La web limita su alto por el ancho. */
+:where(html.sintony) dialog:not(z) {
+  max-block-size: calc(100dvh - var(--sin-kb, 0px) - 24px);
+}
+
+html.sintony dialog:modal {
+  bottom: var(--sin-kb, 0px) !important;
+  overscroll-behavior: contain !important;
+}
+
+html.sintony dialog:modal > div {
+  box-sizing: border-box !important;
+  max-height: calc(100dvh - var(--sin-kb, 0px) - 24px) !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* Pulsables de las ventanas. */
+html.sintony :is(.ReactModalPortal [role="dialog"], dialog:modal) button[data-encore-id] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+
+/* El botón de cerrar va junto al título, y a veces no lleva data-encore-id. */
+html.sintony :is(.ReactModalPortal [role="dialog"], dialog:modal) :is(h1, div:has(> h1)) + button {
+  align-items: center !important;
+  display: flex !important;
+  flex: none !important;
+  height: 44px !important;
+  justify-content: center !important;
+  margin: -8px -8px -8px 8px !important;
+  min-width: 44px !important;
+}
+
+html.sintony :is(.ReactModalPortal [role="dialog"], dialog:modal) :is(input[type="text"], textarea, select) {
+  font-size: 1rem !important;
+  min-height: 44px !important;
+}
+
+/* Editar lista: una columna, con los botones siempre a la vista. */
+html.sintony .ReactModalPortal [data-testid="playlist-edit-details-modal"] > div:first-child {
+  padding: 16px !important;
+}
+
+html.sintony .ReactModalPortal [data-testid="playlist-edit-details-modal"] > div:last-child {
+  gap: 16px 0 !important;
+  grid-template:
+    "album-image album-image" auto
+    "title title" auto
+    "description description" 96px
+    "disclaimer disclaimer" auto
+    "privacy-button save-button" auto / minmax(0, 1fr) auto !important;
+  padding: 0 16px !important;
+}
+
+html.sintony [data-testid="playlist-edit-details-modal"] div:has(> div > [data-testid="edit-image-button"]) {
+  max-width: 100% !important;
+}
+
+html.sintony [data-testid="playlist-edit-details-modal"] > div > div:has([data-testid="edit-image-button"]) {
+  height: 144px !important;
+  justify-self: center !important;
+  width: 144px !important;
+}
+
+html.sintony .ReactModalPortal [data-testid="playlist-edit-details-modal"] > div:last-child > div:nth-last-of-type(-n + 2) {
+  align-self: stretch !important;
+  background: #282828 !important;
+  bottom: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 0 12px !important;
+  position: sticky !important;
+  z-index: 1 !important;
+}
+
+/* En horizontal no hay alto para una columna: la portada va al lado de los campos. */
+@media (orientation: landscape) and (min-width: 520px) {
+  html.sintony .ReactModalPortal [data-testid="playlist-edit-details-modal"] > div:first-child {
+    padding: 8px 16px !important;
+  }
+
+  html.sintony .ReactModalPortal [data-testid="playlist-edit-details-modal"] > div:last-child {
+    gap: 8px 0 !important;
+    grid-template:
+      "album-image title title" 44px
+      "album-image description description" 92px
+      "disclaimer disclaimer disclaimer" auto
+      "privacy-button privacy-button save-button" auto / 160px minmax(0, 1fr) auto !important;
+  }
+
+  html.sintony [data-testid="playlist-edit-details-modal"] > div > div:has([data-testid="edit-image-button"]) {
+    justify-self: start !important;
+  }
+}
+
+/* Insertar: opciones en varias líneas. */
+html.sintony dialog:has(#ewg-height) > div > div:first-child {
+  padding: 16px 20px !important;
+}
+
+html.sintony dialog:has(#ewg-height) > div > div:last-child {
+  padding: 0 16px 16px !important;
+}
+
+html.sintony dialog:has(#ewg-height) > div > div:last-child div:has(#ewg-height, #ewg-showcode) {
+  flex-wrap: wrap !important;
+  gap: 8px 12px !important;
+  height: auto !important;
+  max-width: 100% !important;
+}
+
+html.sintony dialog:has(#ewg-height) span:has(> #ewg-height),
+html.sintony dialog:has(#ewg-height) div:has(> input + button[aria-describedby="ewg-help-text"]) {
+  flex: 1 1 110px !important;
+  min-width: 110px !important;
+}
+
+/* La web reserva sitio a una opción que aquí no se aplica. */
+html.sintony dialog div[style*="hidden"]:has(> div > #ewg-timestamp) {
+  display: none !important;
+}
+
+html.sintony dialog:has(#ewg-height) > div > div:last-child > div:has(#ewg-showcode) {
+  background: #181818 !important;
+  bottom: 0 !important;
+  padding: 8px 0 !important;
+  position: sticky !important;
+}
+
+/* Consejos al pasar el ratón: con el dedo se quedan pegados. Siguen sirviendo de descripción. */
+html.sintony [role="tooltip"]:not(dialog *),
+html.sintony > body > [data-tippy-root]:has([role="tooltip"]):not(:has([role="menu"])) {
+  display: none !important;
+}
+
+/* Avisos breves: uno a la vista, el último. Los demás siguen debajo y se retiran solos. */
+/* Por encima de la biblioteca (20), que también los provoca. */
+html.sintony [data-testid="root"] > div > div:has(> .notistack-SnackbarContainer) {
+  z-index: 25 !important;
+}
+
+html.sintony .notistack-SnackbarContainer {
+  box-sizing: border-box !important;
+  display: grid !important;
+  justify-items: center !important;
+  max-width: none !important;
+  padding: 0 12px !important;
+}
+
+html.sintony .notistack-SnackbarContainer > div {
+  align-self: end !important;
+  grid-area: 1 / 1 !important;
+  max-width: 100% !important;
+}
+
+html.sintony .notistack-SnackbarContainer > div:not(:last-child) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html.sintony .notistack-SnackbarContainer > div:not(:last-child) * {
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sintony [data-tippy-root] > #context-menu {
+    animation: none;
+  }
+}
+
+/* Hoja de «Guardado en»: la web la fija en 292 px. */
+html.sintony #context-menu form:has(#curation-sheet-list),
+html.sintony #context-menu div:has(> form #curation-sheet-list) {
+  box-sizing: border-box !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+
+html.sintony #context-menu [data-testid^="playback-speed-option"] span {
+  white-space: nowrap !important;
+}

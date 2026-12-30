@@ -26,7 +26,9 @@ Sintony se desarrolla con ayuda de [Claude Code](https://claude.com/claude-code)
 
 ## Funciones
 
-- Biblioteca completa en mosaico de dos columnas, con una barra inferior para Inicio, Buscar, Biblioteca y Ajustes.
+- Toda la interfaz adaptada al móvil, en vertical y en horizontal, con una barra para Inicio, Buscar, Biblioteca y Ajustes.
+- Mini reproductor y reproductor a pantalla completa, con letra, cola y dispositivos.
+- Biblioteca completa en mosaico, con menús que se abren desde abajo.
 - Reproducción en segundo plano, con controles en la notificación, la pantalla de bloqueo y los auriculares.
 - Aleatorio y bucle en los controles del sistema.
 - Se pausa con las llamadas y al desconectar los auriculares.
@@ -70,7 +72,9 @@ Para actualizar, descarga el APK nuevo e instálalo encima del actual. La sesió
 | Biblioteca | Abre o cierra tu biblioteca |
 | Ajustes | Opciones de uBlock Origin y registro de fallos |
 
-- **Atrás** vuelve de una lista a la biblioteca desde la que la abriste.
+- **Reproducir una canción:** tócala. Su artista y su álbum están en el botón de más opciones.
+- **Reproductor completo:** toca el mini reproductor. Se cierra con la flecha o con **Atrás**.
+- **Atrás** cierra lo último que hayas abierto. Desde una lista, vuelve a la biblioteca si la abriste ahí.
 - **Aleatorio** alterna entre el modo normal y desactivado. El modo inteligente no se puede activar desde ese botón.
 - **La vista de la biblioteca** se cambia con el selector que está junto al orden.
 - **Ajustes** también se abre manteniendo pulsado el icono de la app.
@@ -108,7 +112,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 En Windows, usa `gradlew.bat`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`. Se instala como una app aparte, **Sintony Dev**, con el icono azul y sus propios datos, así que convive con la publicada.
 
 - `app/src/main/java/app/sintony`: la app de Android, escrita en Kotlin sobre GeckoView.
-- `app/src/main/assets/mobile-ui`: la extensión que adapta la página. Los elementos que busca están en `selectors.js` y los estilos en `mobile.css`.
+- `app/src/main/assets/mobile-ui`: la extensión que adapta la página. Los elementos que busca están en `selectors.js`. El reproductor está en los archivos `player`, los menús en `menus` y las páginas en `pages`; `landscape.css` es para el horizontal.
 - El registro de fallos se puede leer por cable con `adb shell content read --uri content://app.sintony.log/log.txt`. En la versión de desarrollo es `content://app.sintony.dev.log/log.txt`. Si la app está en otro perfil, añade `--user <número>`.
 - Después de cambiar la extensión, sube la versión en su `manifest.json`. Si no, el motor conserva la anterior.
 

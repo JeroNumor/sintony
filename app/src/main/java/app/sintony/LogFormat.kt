@@ -95,6 +95,7 @@ object LogFormat {
         "media.restart" to WebEvent("reproductor", "se reinicia el decodificador", *MEDIA),
         "ui.missing" to WebEvent("página", "faltan elementos para adaptarla", "total", "primero"),
         "ui.applied" to WebEvent("página", "adaptación aplicada"),
+        "ui.part" to WebEvent("página", "falla una parte de la adaptación"),
     )
 
     /** La página no es de fiar: devuelve nulo si el suceso no está en la lista. */

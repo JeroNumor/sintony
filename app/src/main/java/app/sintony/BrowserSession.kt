@@ -27,7 +27,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     private var webCanGoBack = false
 
     /** Indica si el botón Atrás tiene algo que hacer dentro de la app. */
-    val handlesBack get() = mobileUi.state.library || webCanGoBack
+    val handlesBack get() = mobileUi.state.layer || webCanGoBack
 
     var onHandlesBackChanged: ((Boolean) -> Unit)? = null
 
@@ -105,7 +105,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     }
 
     fun goBack() {
-        if (mobileUi.state.library) mobileUi.send(MobileUi.CLOSE_LIBRARY) else session.goBack()
+        if (mobileUi.state.layer) mobileUi.send(MobileUi.BACK) else session.goBack()
     }
 
     private fun onUiState(state: MobileUi.State) {

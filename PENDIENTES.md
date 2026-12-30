@@ -7,7 +7,9 @@
   móvil (AoC), Android lo apagó junto con el USB unos 20 segundos después y el núcleo falló
   (`acpm_ipc timeout`). No hay rastro de un error de Sintony, pero no se descarta que su audio lo
   desencadenara. Vigilar si se repite, con el registro activado.
-- [ ] **Adaptar toda la web a la app.** Quedan partes que todavía no se han tocado.
+- [ ] **Traducir la barra inferior.** Con Spotify en inglés, sus nombres siguen en español.
+- [ ] **Sin comprobar en la adaptación:** contenido con vídeo, reordenar la cola con el dedo, TalkBack,
+  idiomas de derecha a izquierda y la vista sin sesión en un móvil (solo en el ordenador).
 - [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
 - [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
   interfaz por defecto.
@@ -18,6 +20,10 @@
 
 ## Resuelto
 
+- [x] **Toda la interfaz adaptada al móvil (0.2.0).** Menús, ventanas, reproductor, letra, cola y
+  páginas, en vertical desde 320 px y en horizontal. Probado en el Pixel 8 Pro.
+- [x] **Al volver a la app salía el error de Spotify sin adaptar (0.1.10).** Se recarga sola y, si no
+  basta, muestra su propio aviso.
 - [x] **Las pulsaciones se detectaban desplazadas.** El margen de las barras del sistema se
   aplicaba a GeckoView; ahora va en un contenedor. Confirmado en el Pixel 8 Pro.
 

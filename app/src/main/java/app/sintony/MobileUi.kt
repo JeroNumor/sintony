@@ -19,7 +19,8 @@ class MobileUi(
 
     /** Los modos son nulos cuando la página no los muestra. */
     data class State(
-        val library: Boolean = false,
+        /** Hay algo abierto por encima de la página: biblioteca, menú, reproductor completo. */
+        val layer: Boolean = false,
         val shuffle: Boolean? = null,
         val repeat: Repeat? = null,
     )
@@ -33,7 +34,7 @@ class MobileUi(
             EventLog.add(
                 "página",
                 "controles",
-                "biblioteca" to value.library,
+                "capa" to value.layer,
                 "aleatorio" to value.shuffle,
                 "bucle" to value.repeat,
             )
@@ -72,6 +73,8 @@ class MobileUi(
     private inner class Messages : WebExtension.MessageDelegate {
         override fun onConnect(port: WebExtension.Port) {
             this@MobileUi.port = port
+            // Lo que dijera la página anterior ya no vale.
+            state = State()
             port.setDelegate(Connection())
             EventLog.add("página", "adaptación conectada")
             sendLogState()
@@ -88,7 +91,7 @@ class MobileUi(
                 "log" -> Log.i(TAG, "Adaptación: ${json.optString("text")}")
                 "event" -> EventLog.addFromWeb(json.optString("name"), json.optLong("at"), json::opt)
                 "state" -> state = State(
-                    library = json.optBoolean("library"),
+                    layer = json.optBoolean("layer"),
                     shuffle = json.opt("shuffle") as? Boolean,
                     repeat = when (json.optString("repeat")) {
                         "off" -> Repeat.OFF
@@ -110,7 +113,7 @@ class MobileUi(
     }
 
     companion object {
-        const val CLOSE_LIBRARY = "closeLibrary"
+        const val BACK = "back"
         const val SHUFFLE = "shuffle"
         const val REPEAT = "repeat"
 

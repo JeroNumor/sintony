@@ -29,140 +29,14 @@ html.sintony [data-testid="root"] > div {
   box-sizing: border-box !important;
   gap: 0 !important;
   grid-template-columns: 0 minmax(0, 1fr) 0 !important;
-  grid-template-rows: 0 72px minmax(0, 1fr) auto !important;
+  grid-template-rows: 0 var(--sin-top) minmax(0, 1fr) auto !important;
   padding: 0 0 var(--sin-bar) !important;
 }
 
-html.sintony [data-testid="LayoutResizer__resize-bar"],
-html.sintony #main-view + div:not(:has(#floating-ui-popover-layer)) {
-  display: none !important;
-}
-
-/* Barra superior: solo búsqueda y cuenta. */
-html.sintony #global-nav-bar {
-  box-sizing: border-box !important;
-  height: 72px !important;
-  padding: 12px 12px 8px !important;
-}
-
-html.sintony #global-nav-bar > div:not(:has([data-testid="search-input"], button)),
-html.sintony #global-nav-bar [data-testid="home-button"],
-html.sintony #global-nav-bar [data-testid="friend-activity-button"],
-html.sintony #global-nav-bar div:has(> div > [data-testid="whats-new-feed-button"]) > a {
-  display: none !important;
-}
-
-html.sintony #global-nav-bar > div:has([data-testid="search-input"]) {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-}
-
-html.sintony #global-nav-bar div:has(> form[role="search"]),
-html.sintony #global-nav-bar form[role="search"] {
-  flex: 1 1 auto !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  width: 100% !important;
-}
-
-/* Sin sesión: solo cabe el botón de entrar; el registro ya se ofrece en la barra inferior. */
-html.sintony #global-nav-bar a[href$="/download"],
-html.sintony #global-nav-bar [data-testid="signup-button"] {
-  display: none !important;
-}
-
-html.sintony #global-nav-bar [data-testid="login-button"] {
-  flex-shrink: 0 !important;
-  white-space: nowrap !important;
-}
-
-/* Biblioteca a pantalla completa. Siempre conserva su tamaño para que la lista cargue. */
-html.sintony #Desktop_LeftSidebar_Id {
-  background: var(--sin-ink) !important;
-  box-sizing: border-box !important;
-  inset: 0 0 var(--sin-bar) 0 !important;
-  max-width: none !important;
-  pointer-events: none !important;
-  position: fixed !important;
+/* Mientras la adaptación usa un menú de la web por su cuenta. */
+html.sintony-quiet [data-tippy-root],
+html.sintony-quiet #sintony-scrim {
   visibility: hidden !important;
-  width: 100% !important;
-  z-index: 20 !important;
-}
-
-/* Su barra de desplazamiento se declara visible por su cuenta: hay que ocultarla aparte. */
-html.sintony:not(.sintony-library) #Desktop_LeftSidebar_Id * {
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
-html.sintony.sintony-library #Desktop_LeftSidebar_Id {
-  pointer-events: auto !important;
-  visibility: visible !important;
-}
-
-html.sintony #Desktop_LeftSidebar_Id > nav {
-  min-width: 0 !important;
-  padding-top: 8px !important;
-  width: 100% !important;
-}
-
-/* Reproductor en dos filas: canción arriba y controles debajo. */
-html.sintony div:has(> [data-testid="now-playing-bar"]) {
-  background: var(--sin-ink) !important;
-}
-
-html.sintony [data-testid="now-playing-bar"] {
-  background: var(--sin-ink) !important;
-  border-top: 1px solid var(--sin-line) !important;
-  height: auto !important;
-  padding: 8px 12px !important;
-}
-
-html.sintony [data-testid="now-playing-bar"] > div {
-  flex-wrap: wrap !important;
-  height: auto !important;
-  row-gap: 4px !important;
-  width: 100% !important;
-}
-
-html.sintony [data-testid="now-playing-bar"] > div > div {
-  flex: 1 1 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  width: 100% !important;
-}
-
-html.sintony [data-testid="now-playing-bar"] > div > div:has([data-testid="volume-bar"]) {
-  display: none !important;
-}
-
-html.sintony [data-testid="player-controls"] {
-  width: 100% !important;
-}
-
-html.sintony [data-testid="general-controls"] {
-  align-items: center !important;
-  display: grid !important;
-  gap: 0 !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  justify-items: center !important;
-  margin: 0 !important;
-  width: 100% !important;
-}
-
-/* La web agrupa los botones por lados; sin los grupos, los cinco quedan equidistantes. */
-html.sintony [data-testid="general-controls"] > div {
-  display: contents !important;
-}
-
-html.sintony [data-testid="general-controls"] button {
-  align-items: center !important;
-  display: flex !important;
-  justify-content: center !important;
-  margin: 0 !important;
-  min-height: 48px !important;
-  min-width: 48px !important;
-  padding: 0 !important;
 }
 
 /* Barra propia. */
@@ -221,4 +95,9 @@ html.sintony #sintony-bar {
 #sintony-bar button:focus-visible {
   outline: 2px solid var(--sin-accent);
   outline-offset: -4px;
+}
+
+/* Al llevar el foco o el texto a la vista, Gecko desplazaría la página entera aunque no se vea la barra. */
+html.sintony body {
+  overflow: clip !important;
 }

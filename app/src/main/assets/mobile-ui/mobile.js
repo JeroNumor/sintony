@@ -1,9 +1,7 @@
 "use strict";
 
 (() => {
-  const page = document.documentElement;
-  const find = (selector, from = document) => from.querySelector(selector);
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const { page, find, wait, until, layers, features } = Sintony;
   const port = browser.runtime.connectNative("sintony");
   // Lo que tarda la web en asentar un cambio de modo, con margen.
   const SETTLE_MS = 1500;
@@ -82,7 +80,17 @@
 
   function setLibrary(visible) {
     page.classList.toggle("sintony-library", visible);
-    if (visible) expandLibrary();
+    if (visible) {
+      layers.open("library", () => {
+        // Con una carpeta abierta, primero se sale de ella.
+        const folder = find(SELECTORS.libraryFolderBack);
+        if (folder) folder.click();
+        else setLibrary(false);
+      });
+      expandLibrary();
+    } else {
+      layers.closed("library");
+    }
     sync();
   }
 
@@ -97,15 +105,6 @@
     if (!loaded || find(SELECTORS.login) || find(SELECTORS.libraryExpanded, library)) return;
     find(SELECTORS.libraryToggle)?.click();
     await until(() => find(SELECTORS.libraryExpanded, library), 2000);
-  }
-
-  async function until(check, limit) {
-    for (let waited = 0; waited < limit; waited += 100) {
-      const result = check();
-      if (result) return result;
-      await wait(100);
-    }
-    return null;
   }
 
   function shuffleButton() {
@@ -179,17 +178,23 @@
     if (localStorage.getItem("sintony-grid")) return;
     const selector = find(SELECTORS.libraryView);
     if (!selector) return;
-    selector.click();
-    const views = await until(() => {
-      const found = document.querySelectorAll(SELECTORS.libraryViewOptions);
-      return found.length ? found : null;
-    }, 2000);
-    if (!views) return;
-    const grid = views[views.length - 1];
-    if (grid.getAttribute("aria-checked") !== "true") grid.click();
-    localStorage.setItem("sintony-grid", "1");
-    await wait(300);
-    if (find(SELECTORS.libraryViewOptions)) selector.click();
+    // Usa el menú de la web, pero no debe verse.
+    page.classList.add("sintony-quiet");
+    try {
+      selector.click();
+      const views = await until(() => {
+        const found = document.querySelectorAll(SELECTORS.libraryViewOptions);
+        return found.length ? found : null;
+      }, 2000);
+      if (!views) return;
+      const grid = views[views.length - 1];
+      if (grid.getAttribute("aria-checked") !== "true") grid.click();
+      localStorage.setItem("sintony-grid", "1");
+      await wait(300);
+      if (find(SELECTORS.libraryViewOptions)) selector.click();
+    } finally {
+      page.classList.remove("sintony-quiet");
+    }
   }
 
   /** La web resalta con color los modos activos; los inactivos son grises. */
@@ -225,10 +230,12 @@
   }
 
   function sync() {
+    // Una orden de la app puede llegar antes que la página.
+    if (!bar) return;
     watchPlayer();
     const adapted = complete();
     page.classList.toggle("sintony", adapted);
-    if (!adapted) page.classList.remove("sintony-library");
+    if (!adapted) layers.closeAll();
     const tab = currentTab();
     for (const button of bar.children) {
       if (button.dataset.tab === tab) button.setAttribute("aria-current", "page");
@@ -238,7 +245,7 @@
     const repeat = find(SELECTORS.repeat);
     const state = {
       type: "state",
-      library: page.classList.contains("sintony-library"),
+      layer: layers.list.length > 0,
       shuffle: shuffle && !shuffle.disabled ? !turningShuffleOff && highlighted(shuffle) : null,
       repeat: repeat && !repeat.disabled ? repeatMode(repeat) : null,
     };
@@ -264,7 +271,7 @@
       window.dispatchEvent(new CustomEvent("sintony:log", { detail }));
       return;
     }
-    if (command === "closeLibrary") setLibrary(false);
+    if (command === "back") layers.back();
     if (command === "shuffle" && shuffleButton()) toggleShuffle();
     if (command === "repeat") find(SELECTORS.repeat)?.click();
     scheduleSync();
@@ -324,6 +331,16 @@
       setLibrary(false);
     });
     takeOverShuffle();
+    layers.onChange = sync;
+    for (const feature of features) {
+      // Cada parte es independiente: si una falla, las demás siguen.
+      try {
+        feature();
+      } catch (error) {
+        log(`falla una parte: ${error}`);
+        record("ui.part");
+      }
+    }
     document.addEventListener("click", scheduleSync, true);
     window.addEventListener("popstate", () => {
       // Al volver de una lista abierta desde la biblioteca, se regresa a ella.

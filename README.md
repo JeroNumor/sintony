@@ -26,7 +26,9 @@ Sintony is developed with the help of [Claude Code](https://claude.com/claude-co
 
 ## Features
 
-- Full library in a two-column grid, with a bottom bar for Home, Search, Library and Settings.
+- The whole interface adapted to phones, in portrait and landscape, with a bar for Home, Search, Library and Settings.
+- Mini player and full-screen player, with lyrics, queue and devices.
+- Full library in a grid, with menus that open from the bottom.
 - Background playback, with controls in the notification, on the lock screen and on headphones.
 - Shuffle and repeat in the system controls.
 - Pauses for calls and when headphones are disconnected.
@@ -72,7 +74,9 @@ The app's own menus are in Spanish for now.
 | Biblioteca | Opens or closes your library |
 | Ajustes | Settings for uBlock Origin and the error log |
 
-- **Back** returns from a playlist to the library it was opened from.
+- **Play a song:** tap it. Its artist and album are under the more options button.
+- **Full-screen player:** tap the mini player. Close it with the arrow or with **Back**.
+- **Back** closes whatever you opened last. From a playlist, it returns to the library if you opened it there.
 - **Shuffle** switches between normal shuffle and off. Smart shuffle cannot be turned on from that button.
 - **Library view** can be changed with the selector next to the sort order.
 - **Settings** can also be opened by holding the app icon.
@@ -110,7 +114,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 On Windows, use `gradlew.bat`. The APK is created at `app/build/outputs/apk/debug/Sintony-<version>-debug.apk`. It installs as a separate app, **Sintony Dev**, with a blue icon and its own data, so it can sit next to the published one.
 
 - `app/src/main/java/app/sintony`: the Android app, written in Kotlin on top of GeckoView.
-- `app/src/main/assets/mobile-ui`: the extension that adapts the page. The elements it looks for are in `selectors.js`, and the styles in `mobile.css`.
+- `app/src/main/assets/mobile-ui`: the extension that adapts the page. The elements it looks for are in `selectors.js`. The player is in the `player` files, menus in `menus` and pages in `pages`; `landscape.css` is for landscape.
 - The error log can be read over USB with `adb shell content read --uri content://app.sintony.log/log.txt`. In the development version it is `content://app.sintony.dev.log/log.txt`. If the app is in another profile, add `--user <number>`.
 - After changing the extension, raise the version in its `manifest.json`. Otherwise the engine keeps the old one.
 
