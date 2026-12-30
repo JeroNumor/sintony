@@ -34,6 +34,7 @@ android {
         targetSdk = 37
         versionCode = 10
         versionName = "0.1.9"
+        manifestPlaceholders["appName"] = "Sintony"
     }
 
     if (signing != null) {
@@ -51,6 +52,11 @@ android {
     }
 
     buildTypes {
+        // Otra app para Android: convive con la publicada, con sus propios datos y su sesión.
+        debug {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appName"] = "Sintony Dev"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
         }

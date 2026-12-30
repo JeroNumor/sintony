@@ -105,11 +105,11 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-En Windows, usa `gradlew.bat`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`. Su firma es distinta de la del publicado, así que no se pueden instalar uno encima del otro.
+En Windows, usa `gradlew.bat`. El APK se crea en `app/build/outputs/apk/debug/Sintony-<versión>-debug.apk`. Se instala como una app aparte, **Sintony Dev**, con el icono azul y sus propios datos, así que convive con la publicada.
 
 - `app/src/main/java/app/sintony`: la app de Android, escrita en Kotlin sobre GeckoView.
 - `app/src/main/assets/mobile-ui`: la extensión que adapta la página. Los elementos que busca están en `selectors.js` y los estilos en `mobile.css`.
-- El registro de fallos se puede leer por cable con `adb shell content read --uri content://app.sintony.log/log.txt`. Si la app está en otro perfil, añade `--user <número>`.
+- El registro de fallos se puede leer por cable con `adb shell content read --uri content://app.sintony.log/log.txt`. En la versión de desarrollo es `content://app.sintony.dev.log/log.txt`. Si la app está en otro perfil, añade `--user <número>`.
 - Después de cambiar la extensión, sube la versión en su `manifest.json`. Si no, el motor conserva la anterior.
 
 El trabajo pendiente está en [PENDIENTES.md](PENDIENTES.md).

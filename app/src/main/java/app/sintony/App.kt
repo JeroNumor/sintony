@@ -2,13 +2,20 @@ package app.sintony
 
 import android.app.Application
 import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoRuntimeSettings
 
 class App : Application() {
     /**
      * Perezoso a propósito: Gecko arranca procesos hijos que también crean esta clase,
      * y el motor solo debe iniciarse en el proceso principal.
      */
-    private val runtime: GeckoRuntime by lazy { GeckoRuntime.create(this) }
+    private val runtime: GeckoRuntime by lazy {
+        // Solo la versión de desarrollo se puede inspeccionar desde el ordenador.
+        val settings = GeckoRuntimeSettings.Builder()
+            .remoteDebuggingEnabled(BuildConfig.DEBUG)
+            .build()
+        GeckoRuntime.create(this, settings)
+    }
 
     override fun onCreate() {
         super.onCreate()

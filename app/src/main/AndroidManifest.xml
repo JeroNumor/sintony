@@ -10,7 +10,7 @@
         android:name=".App"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Sintony"
+        android:label="${appName}"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
