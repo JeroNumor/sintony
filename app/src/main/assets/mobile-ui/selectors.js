@@ -11,6 +11,9 @@ const SELECTORS = {
     "[data-testid=now-playing-bar]",
     "[data-testid=home-button]",
   ],
+  // Aviso de error de la web: ocupa el sitio de todo lo demás.
+  main: "#main",
+  failure: "#main > [role=dialog] button",
   login: "#global-nav-bar [data-testid=login-button]",
   library: "#Desktop_LeftSidebar_Id",
   libraryToggle: "#Desktop_LeftSidebar_Id header button",

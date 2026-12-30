@@ -12,6 +12,7 @@ class MobileUi(
     private val session: GeckoSession,
     private val onState: (State) -> Unit,
     private val onReady: () -> Unit,
+    private val onBroken: () -> Unit,
     private val openSettings: () -> Unit,
 ) {
     enum class Repeat { OFF, ALL, ONE }
@@ -83,6 +84,7 @@ class MobileUi(
             when (json.optString("type")) {
                 "settings" -> openSettings()
                 "ready" -> onReady()
+                "broken" -> onBroken()
                 "log" -> Log.i(TAG, "Adaptación: ${json.optString("text")}")
                 "event" -> EventLog.addFromWeb(json.optString("name"), json.optLong("at"), json::opt)
                 "state" -> state = State(

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import org.mozilla.geckoview.AllowOrDeny
@@ -51,6 +52,12 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
     private val stopWaiting = Runnable { page = if (painted) Page.READY else Page.FAILED }
     private var painted = false
 
+    /** La web ha sustituido el reproductor por su propio aviso de error. */
+    private var broken = false
+    private var visible = false
+    private var reloadWhenVisible = false
+    private var lastAutoReload: Long? = null
+
     val session = GeckoSession(
         GeckoSessionSettings.Builder()
             .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
@@ -59,7 +66,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             .build(),
     )
 
-    private val mobileUi = MobileUi(runtime, session, ::onUiState, onReady = ::onPageReady) {
+    private val mobileUi = MobileUi(runtime, session, ::onUiState, ::onPageReady, ::onPageBroken) {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -124,6 +131,50 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         page = Page.READY
     }
 
+    /**
+     * El aviso de error de la web no se adapta ni se recupera solo. Se recarga una vez; si vuelve
+     * a salir enseguida, se explica con la pantalla propia.
+     */
+    private fun onPageBroken() {
+        log("la web muestra su error", "visible" to visible)
+        main.removeCallbacks(stopWaiting)
+        broken = true
+        val now = SystemClock.elapsedRealtime()
+        val justReloaded = lastAutoReload?.let { now - it < AUTO_RELOAD_GAP_MS } ?: false
+        if (justReloaded) {
+            page = Page.FAILED
+        } else {
+            if (visible) lastAutoReload = now
+            reload()
+        }
+    }
+
+    /**
+     * En segundo plano se deja para cuando se vuelva a la app: Android suele cortarle entonces la
+     * red, y la carga quedaría a medias.
+     */
+    private fun reload() {
+        playback.reset()
+        if (visible) {
+            openHome()
+            return
+        }
+        log("se recargará al volver a la app")
+        main.removeCallbacks(stopWaiting)
+        reloadWhenVisible = true
+        page = Page.LOADING
+    }
+
+    fun onVisible() {
+        visible = true
+        // Si falló con la app oculta, lo normal es que ahora sí haya red.
+        if (reloadWhenVisible || page == Page.FAILED) openHome()
+    }
+
+    fun onHidden() {
+        visible = false
+    }
+
     fun retry() {
         log("el usuario reintenta")
         openHome()
@@ -133,6 +184,8 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         log("se abre el reproductor")
         page = Page.LOADING
         painted = false
+        broken = false
+        reloadWhenVisible = false
         mediaWarmup.start()
         main.removeCallbacks(stopWaiting)
         main.postDelayed(stopWaiting, LOADING_LIMIT_MS)
@@ -204,13 +257,12 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
             painted = true
             log("primera imagen")
             // Ha llegado tarde, pero ha llegado.
-            if (page == Page.FAILED) page = Page.READY
+            if (page == Page.FAILED && !broken) page = Page.READY
         }
 
         private fun recover(reason: String) {
             log(reason)
-            playback.reset()
-            openHome()
+            reload()
         }
     }
 
@@ -232,6 +284,7 @@ class BrowserSession(private val context: Context, private val runtime: GeckoRun
         const val TAG = "Sintony"
         const val SERVICE_WORKERS = "dom.serviceWorkers.enabled"
         const val LOADING_LIMIT_MS = 15_000L
+        const val AUTO_RELOAD_GAP_MS = 60_000L
 
         val PLAYBACK_PERMISSIONS = setOf(
             GeckoSession.PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS,

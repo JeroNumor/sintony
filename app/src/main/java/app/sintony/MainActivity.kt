@@ -63,10 +63,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         EventLog.add("app", "visible")
+        browser.onVisible()
     }
 
     override fun onStop() {
         EventLog.add("app", "oculta")
+        browser.onHidden()
         super.onStop()
     }
 

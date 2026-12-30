@@ -25,6 +25,7 @@
   let ownClick = false;
   let turningShuffleOff = false;
   let watchedPlayer = null;
+  let failureReported = false;
 
   const complete = () => SELECTORS.required.every((selector) => find(selector));
 
@@ -276,13 +277,29 @@
         done();
         return;
       }
+      reportFailure();
       const observer = new MutationObserver(() => {
+        reportFailure();
         if (!complete()) return;
         observer.disconnect();
         done();
       });
       observer.observe(document, { childList: true, subtree: true });
     });
+  }
+
+  /** Si la web falla, quita el reproductor entero y deja solo su aviso, sin adaptar. */
+  function reportFailure() {
+    if (failureReported || !find(SELECTORS.failure)) return;
+    if (SELECTORS.required.some((selector) => find(selector))) return;
+    failureReported = true;
+    port.postMessage({ type: "broken" });
+  }
+
+  /** También puede fallar ya cargada. Vigilar toda la página saldría caro: basta el primer nivel. */
+  function watchFailure() {
+    new MutationObserver(reportFailure).observe(find(SELECTORS.main), { childList: true });
+    reportFailure();
   }
 
   async function start() {
@@ -294,6 +311,7 @@
     }, 20000);
     await pageReady();
     clearTimeout(warning);
+    if (find(SELECTORS.main)) watchFailure();
     bar = buildBar();
     sync();
 
