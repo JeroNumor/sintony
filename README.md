@@ -6,9 +6,9 @@
 
 Sintony is an unofficial Android app that opens the Spotify web player in its desktop layout and adapts it to a phone screen, so your full library is available.
 
-[![release: v0.1.9](https://img.shields.io/badge/release-v0.1.9-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.1.9) [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![use of AI: Claude Code](https://img.shields.io/badge/use%20of%20AI-Claude%20Code-D97757)](#use-of-ai)
+[![release: v0.2.0](https://img.shields.io/badge/release-v0.2.0-F57C00)](https://github.com/JeroNumor/sintony/releases/tag/v0.2.0) [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) ![Android: 10+](https://img.shields.io/badge/Android-10%2B-3DDC84) ![CPU: arm64-v8a](https://img.shields.io/badge/CPU-arm64--v8a-blue) [![use of AI: Claude Code](https://img.shields.io/badge/use%20of%20AI-Claude%20Code-D97757)](#use-of-ai)
 
-**[Download Sintony-0.1.9.apk](https://github.com/JeroNumor/sintony/releases/download/v0.1.9/Sintony-0.1.9.apk)**
+**[Download Sintony-0.2.0.apk](https://github.com/JeroNumor/sintony/releases/download/v0.2.0/Sintony-0.2.0.apk)**
 
 [Español](README.es.md)
 

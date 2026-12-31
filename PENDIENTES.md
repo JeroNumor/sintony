@@ -7,16 +7,60 @@
   móvil (AoC), Android lo apagó junto con el USB unos 20 segundos después y el núcleo falló
   (`acpm_ipc timeout`). No hay rastro de un error de Sintony, pero no se descarta que su audio lo
   desencadenara. Vigilar si se repite, con el registro activado.
-- [ ] **Traducir la barra inferior.** Con Spotify en inglés, sus nombres siguen en español.
-- [ ] **Sin comprobar en la adaptación:** contenido con vídeo, reordenar la cola con el dedo, TalkBack,
-  idiomas de derecha a izquierda y la vista sin sesión en un móvil (solo en el ordenador).
-- [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
-- [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
-  interfaz por defecto.
+- [ ] **Sin comprobar en la adaptación:** contenido con vídeo, aleatorio y bucle desde la notificación, y
+  la vista sin sesión en un móvil (solo en el ordenador).
+
+Lo marcado con (?) hay que comprobarlo antes: puede que no sea posible.
+
+### 0.2.1: retoques rápidos
+
+- [ ] **Elegir entre vídeo o solo audio (?).** Un interruptor en Ajustes y un botón en el reproductor.
+  La web ya permite apagar los vídeos en Configuración, en «Vídeos y Canvas».
+- [ ] **Mini reproductor visible en la biblioteca.**
+- [ ] **Nombres bajo las portadas de la biblioteca,** sin cambiar la vista si ya se ha elegido otra.
+- [ ] **Subir arriba al tocar otra vez una pestaña** de la barra.
+- [ ] **Más accesos al mantener pulsado el icono:** Buscar, Biblioteca y Canciones que te gustan.
+- [ ] **Agrandar los botones que siguen siendo pequeños:** comentarios, valoraciones y «Mostrar más».
+
+### 0.3.0: reproductor y cola
+
+- [ ] **Reordenar la cola con el dedo (?),** y también las listas propias.
+- [ ] **Deslizar una canción** para quitarla de la cola o añadirla.
+- [ ] **Gestos:** deslizar hacia abajo para cerrar el reproductor y a los lados para cambiar de canción.
+- [ ] **Más opciones y compartir** en el reproductor completo.
+- [ ] **Fondo con el color de la portada.**
+- [ ] **Letra con pausa y progreso a la vista.**
 - [ ] **Temporizador para parar la música.** Con un control deslizante de hasta 2 horas y la opción de
   parar al llegar a la siguiente canción.
+- [ ] **Saltos de 15 segundos y velocidad a mano en los pódcasts (?).**
+- [ ] **Transiciones suaves,** respetando la opción de reducir movimiento.
+
+### 0.4.0: Ajustes y personalización
+
+- [ ] **Mejorar el aspecto de Ajustes y añadir un botón para volver atrás.** Funciona, pero usa la
+  interfaz por defecto.
+- [ ] **Personalizar la app:** icono, colores, fondo, transparencia, etc.
+- [ ] **Elegir la pantalla de inicio:** Inicio, Biblioteca o la última página.
+- [ ] **Tamaño del texto.** La web y la barra no siguen el de Android.
+- [ ] **App en inglés.** La barra, Ajustes y los avisos solo están en español.
 - [ ] **Guía de bienvenida.** Un recorrido breve que explique cómo funciona la app cuando se instala
   de cero. Falta definirla.
+- [ ] **Aviso de versión nueva,** opcional y apagado por defecto.
+
+### 0.5.0: fuera de la app
+
+- [ ] **Widget** con la portada y los controles.
+- [ ] **«Me gusta» en la notificación.**
+- [ ] **Abrir enlaces de Spotify en Sintony.**
+- [ ] **Estudiar Android Auto (?).**
+
+### Más adelante
+
+- [ ] Deslizar hacia abajo para recargar.
+- [ ] Ocultar la búsqueda al bajar por una página.
+- [ ] Aviso de falta de conexión sin perder la página.
+- [ ] Acortar el arranque. Casi todo el tiempo es la carga de Spotify.
+- [ ] Accesibilidad: TalkBack, contraste e idiomas de derecha a izquierda.
 
 ## Resuelto
 
